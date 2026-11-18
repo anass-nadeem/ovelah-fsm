@@ -5,6 +5,7 @@ from sqlalchemy.orm import Session
 from app.models.quotation import Quotation
 
 from app.database import get_db
+from app.services.numbering_service import next_number
 from app.models.branch import Branch
 from app.models.job import Job
 from app.schemas.job import (
@@ -21,17 +22,8 @@ router = APIRouter(
 
 
 def generate_job_number(db: Session) -> str:
-    last_job = db.scalars(
-        select(Job)
-        .order_by(Job.id.desc())
-    ).first()
-
-    if last_job is None:
-        next_number = 1
-    else:
-        next_number = last_job.id + 1
-
-    return f"JOB-{next_number:04d}"
+    next_number_value = next_number(db, "job", 0)
+    return f"JOB-{next_number_value:04d}"
 
 
 @router.post(

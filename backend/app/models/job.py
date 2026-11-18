@@ -1,13 +1,14 @@
 from datetime import date, datetime
 
-from sqlalchemy import Date, DateTime, ForeignKey, String, Text
+from sqlalchemy import UniqueConstraint, Date, DateTime, ForeignKey, String, Text
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
-from app.database import Base
+from app.database import Base, CompanyOwned
 
 
-class Job(Base):
+class Job(CompanyOwned, Base):
     __tablename__ = "jobs"
+    __table_args__ = (UniqueConstraint("company_id", "job_number"),)
 
     id: Mapped[int] = mapped_column(primary_key=True, index=True)
 
@@ -18,7 +19,6 @@ class Job(Base):
 
     job_number: Mapped[str] = mapped_column(
         String(50),
-        unique=True,
         nullable=False,
     )
 

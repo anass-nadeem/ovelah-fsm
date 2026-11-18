@@ -1,5 +1,6 @@
 from fastapi import APIRouter, Depends, HTTPException
-from sqlalchemy import select
+from sqlalchemy import select, update
+from app.models.quotation import QuotationItem
 from sqlalchemy.orm import Session
 
 from app.database import get_db
@@ -119,6 +120,7 @@ def delete_item(
     # description/uom/rate stored directly on the line item - they
     # don't look it up from the item master again, so nothing about
     # historical documents breaks.
+    db.execute(update(QuotationItem).where(QuotationItem.item_id == item_id).values(item_id=None))
     db.delete(item)
     db.commit()
 

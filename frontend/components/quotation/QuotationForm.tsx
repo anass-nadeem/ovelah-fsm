@@ -44,7 +44,7 @@ export default function QuotationForm() {
     useState("");
 
   const [ntnNumber, setNtnNumber] =
-    useState("I299711-2");
+    useState("");
 
   const [subject, setSubject] =
     useState("");
@@ -69,6 +69,17 @@ export default function QuotationForm() {
 
   const [message, setMessage] =
     useState("");
+
+  useEffect(() => {
+    let active = true;
+    fetch(`${API_URL}/settings/`)
+      .then((response) => response.ok ? response.json() : null)
+      .then((settings) => {
+        if (active && settings?.ntn_number) setNtnNumber((value) => value || settings.ntn_number);
+      })
+      .catch(() => {});
+    return () => { active = false; };
+  }, []);
 
   // If we arrived here from a Job (e.g. "Create Quotation" on a
   // job's page), pull the customer/branch/PR number from that job

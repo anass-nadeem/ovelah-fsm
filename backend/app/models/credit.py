@@ -4,10 +4,10 @@ from decimal import Decimal
 from sqlalchemy import String, Date, Numeric, Text
 from sqlalchemy.orm import Mapped, mapped_column
 
-from app.database import Base
+from app.database import Base, CompanyOwned
 
 
-class Credit(Base):
+class Credit(CompanyOwned, Base):
     """
     Tracks money owed in either direction:
     - "Payable": the company owes this party (e.g. a supplier)

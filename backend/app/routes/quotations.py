@@ -1,11 +1,10 @@
 
-import re
 from decimal import Decimal
 
 from fastapi import APIRouter, Depends, HTTPException
 from fastapi.responses import Response, StreamingResponse
 from sqlalchemy import select
-from sqlalchemy.exc import IntegrityError
+from app.services.numbering_service import next_number
 from sqlalchemy.orm import Session, selectinload
 
 from app.models.invoice import Invoice
@@ -36,32 +35,9 @@ router = APIRouter(
 # ---------------------------------------------------------
 
 def generate_reference_number(db: Session) -> str:
-    """
-    Generate the next quotation reference number.
+    number = next_number(db, "quotation", 1000)
+    return f"{db.info['company_code']}/QT/{number}"
 
-    Example:
-        IES/QT/1001
-        IES/QT/1002
-        IES/QT/1003
-
-    Looks at the numeric part of every existing reference number
-    (not just whichever row happens to have the highest database id,
-    which doesn't necessarily correspond to the highest number - and
-    isn't safe against revision-style numbers like "IES/QT/1013(A)")
-    and continues from the highest one found.
-    """
-
-    all_quotations = db.scalars(select(Quotation)).all()
-
-    highest = 1000
-
-    for quotation in all_quotations:
-        match = re.search(r"(\d+)", quotation.reference_number or "")
-
-        if match:
-            highest = max(highest, int(match.group(1)))
-
-    return f"IES/QT/{highest + 1}"
 
 
 # ---------------------------------------------------------
@@ -156,26 +132,7 @@ def create_quotation(
     if job is not None and job.status == "New":
         job.status = "Quotation Sent"
 
-    # Two requests computing the same "next" reference number at
-    # nearly the same time (a double-click, or a retry after a
-    # dropped connection where the first attempt actually went
-    # through) can collide on the unique reference_number. Retry
-    # with a freshly recomputed number instead of hard-failing.
-    max_attempts = 5
-
-    for attempt in range(max_attempts):
-        try:
-            db.commit()
-            break
-        except IntegrityError as exc:
-            db.rollback()
-
-            if "reference_number" not in str(exc.orig) or attempt == max_attempts - 1:
-                raise
-
-            quotation.reference_number = generate_reference_number(db)
-            db.add(quotation)
-
+    db.commit()
     db.refresh(quotation)
 
     return quotation

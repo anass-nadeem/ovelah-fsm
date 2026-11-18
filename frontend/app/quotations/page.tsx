@@ -329,14 +329,7 @@ function QuotationsPageContent() {
                           <button
                             type="button"
                             onClick={() =>
-                              openFile(`${API_URL}/quotations/${quotation.id}/pdf`).catch(
-                                (err: any) =>
-                                  window.alert(
-                                    err instanceof Error
-                                      ? err.message
-                                      : "Failed to download the PDF."
-                                  )
-                              )
+                              openFile(`${API_URL}/quotations/${quotation.id}/pdf`)
                             }
                             className="rounded-md border border-gray-300 px-3 py-1.5 text-xs font-medium text-gray-700 hover:bg-gray-50"
                           >

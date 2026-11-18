@@ -3,10 +3,10 @@ from datetime import datetime
 from sqlalchemy import DateTime, ForeignKey, String, Text
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
-from app.database import Base
+from app.database import Base, CompanyOwned
 
 
-class QuotationRevision(Base):
+class QuotationRevision(CompanyOwned, Base):
     __tablename__ = "quotation_revisions"
 
     id: Mapped[int] = mapped_column(

@@ -17,16 +17,9 @@ router = APIRouter(
 
 
 def get_or_create_settings(db: Session) -> CompanySettings:
-    """
-    Company settings are a single row - there's only ever one
-    company. Auto-create it with sensible defaults (matching the
-    real letterhead already used on generated PDFs) the first time
-    anyone asks for it, instead of requiring a separate setup step.
-    """
-
     settings = db.scalar(select(CompanySettings))
 
-    if settings is None:
+    if settings is None and db.info["company_id"] == 1:
         settings = CompanySettings(
             company_name="Infinity Engineering Solutions",
             ntn_number="I299711-2",
@@ -38,9 +31,14 @@ def get_or_create_settings(db: Session) -> CompanySettings:
             email="official.infinityengsolutions@gmail.com",
         )
 
-        db.add(settings)
-        db.commit()
-        db.refresh(settings)
+    elif settings is None:
+        settings = CompanySettings(company_name=db.info["company_code"])
+    else:
+        return settings
+
+    db.add(settings)
+    db.commit()
+    db.refresh(settings)
 
     return settings
 

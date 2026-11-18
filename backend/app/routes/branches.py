@@ -1,5 +1,7 @@
 from fastapi import APIRouter, Depends, HTTPException
-from sqlalchemy import select
+from sqlalchemy import select, update
+from app.models.invoice import Invoice
+from app.models.quotation import Quotation
 from sqlalchemy.orm import Session
 
 from app.database import get_db
@@ -133,6 +135,8 @@ def delete_branch(
             ),
         )
 
+    for document in (Quotation, Invoice):
+        db.execute(update(document).where(document.branch_id == branch_id).values(branch_id=None))
     db.delete(branch)
     db.commit()
 

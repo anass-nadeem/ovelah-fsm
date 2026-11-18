@@ -1,14 +1,15 @@
 from datetime import date, datetime
 from decimal import Decimal
 
-from sqlalchemy import Date, DateTime, ForeignKey, Numeric, String, Text
+from sqlalchemy import UniqueConstraint, Date, DateTime, ForeignKey, Numeric, String, Text
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
-from app.database import Base
+from app.database import Base, CompanyOwned
 
 
-class Quotation(Base):
+class Quotation(CompanyOwned, Base):
     __tablename__ = "quotations"
+    __table_args__ = (UniqueConstraint("company_id", "reference_number"),)
 
     id: Mapped[int] = mapped_column(primary_key=True, index=True)
 
@@ -19,7 +20,6 @@ class Quotation(Base):
 
     reference_number: Mapped[str] = mapped_column(
         String(50),
-        unique=True,
         nullable=False,
     )
 
@@ -144,7 +144,7 @@ class Quotation(Base):
         order_by="QuotationRevision.revision_number",
     )
     
-class QuotationItem(Base):
+class QuotationItem(CompanyOwned, Base):
     __tablename__ = "quotation_items"
 
     id: Mapped[int] = mapped_column(primary_key=True, index=True)

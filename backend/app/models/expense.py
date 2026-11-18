@@ -4,10 +4,10 @@ from decimal import Decimal
 from sqlalchemy import String, Date, Numeric, Text
 from sqlalchemy.orm import Mapped, mapped_column
 
-from app.database import Base
+from app.database import Base, CompanyOwned
 
 
-class Expense(Base):
+class Expense(CompanyOwned, Base):
     __tablename__ = "expenses"
 
     id: Mapped[int] = mapped_column(primary_key=True, index=True)

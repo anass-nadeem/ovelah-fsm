@@ -4,3 +4,4 @@ sqlalchemy
 pydantic-settings
 jinja2
 weasyprint
+alembic>=1.13,<2

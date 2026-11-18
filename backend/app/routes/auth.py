@@ -1,16 +1,13 @@
-from fastapi import APIRouter, HTTPException
-from pydantic import BaseModel
+from fastapi import APIRouter
+from pydantic import BaseModel, Field
 
-from app.auth import create_token, is_password_set, verify_password
+from app.auth import login_token
 
-
-router = APIRouter(
-    prefix="/auth",
-    tags=["Auth"],
-)
+router = APIRouter(prefix="/auth", tags=["Auth"])
 
 
 class LoginRequest(BaseModel):
+    company: str = Field(default="IES", max_length=24)
     password: str
 
 
@@ -18,24 +15,6 @@ class LoginResponse(BaseModel):
     token: str
 
 
-@router.post(
-    "/login",
-    response_model=LoginResponse,
-)
+@router.post("/login", response_model=LoginResponse)
 def login(login_data: LoginRequest):
-    if not is_password_set():
-        raise HTTPException(
-            status_code=500,
-            detail=(
-                "No app password has been set up yet. Run "
-                "set_password.py from the backend folder first."
-            ),
-        )
-
-    if not verify_password(login_data.password):
-        raise HTTPException(
-            status_code=401,
-            detail="Incorrect password.",
-        )
-
-    return {"token": create_token()}
+    return {"token": login_token(login_data.company, login_data.password)}

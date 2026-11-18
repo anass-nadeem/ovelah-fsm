@@ -11,6 +11,9 @@ backend/*.db-shm
 storage/*
 !storage/.gitkeep
 import/*
+!import/import_master_data.py
+!import/add_client_links.py
+!import/fix_invoice_numbers.py
 !import/.gitkeep
 database/seed_data/*.xlsx
 

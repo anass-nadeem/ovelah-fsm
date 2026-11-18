@@ -1,10 +1,10 @@
 from sqlalchemy import String
 from sqlalchemy.orm import Mapped, mapped_column
 
-from app.database import Base
+from app.database import Base, CompanyOwned
 
 
-class CompanySettings(Base):
+class CompanySettings(CompanyOwned, Base):
     __tablename__ = "company_settings"
 
     id: Mapped[int] = mapped_column(primary_key=True)

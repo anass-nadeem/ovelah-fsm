@@ -127,7 +127,7 @@
 </head>
 <body>
 
-    <img class="header-logo" src="{{ header_logo_uri }}">
+    {% if header_logo_uri %}<img class="header-logo" src="{{ header_logo_uri }}">{% else %}<h2>{{ company_name }}</h2>{% endif %}
 
     <div class="date-line">Date :&nbsp; <span class="value">{{ document_date }}</span></div>
 
@@ -169,7 +169,7 @@
     </div>
 
     <div class="footer">
-        <img src="{{ footer_bar_uri }}">
+        {% if footer_bar_uri %}<img src="{{ footer_bar_uri }}">{% endif %}
     </div>
 
 </body>

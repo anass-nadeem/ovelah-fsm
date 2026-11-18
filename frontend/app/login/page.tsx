@@ -10,6 +10,7 @@ const API_URL = "http://127.0.0.1:8000";
 export default function LoginPage() {
   const router = useRouter();
 
+  const [company, setCompany] = useState("IES");
   const [password, setPassword] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
@@ -24,7 +25,7 @@ export default function LoginPage() {
       const response = await fetch(`${API_URL}/auth/login`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ password }),
+        body: JSON.stringify({ company, password }),
       });
 
       const data = await response.json();
@@ -78,6 +79,16 @@ export default function LoginPage() {
             autoFocus
             className="w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm outline-none transition focus:border-gray-900"
           />
+
+          <details className="mt-3 text-sm">
+            <summary>Company</summary>
+            <label className="mt-2 block">
+              Company code
+              <input value={company} required maxLength={24}
+                onChange={(e) => setCompany(e.target.value.toUpperCase())}
+                className="mt-1 w-full rounded-lg border px-3 py-2" />
+            </label>
+          </details>
 
           {error && (
             <div className="mt-4 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">

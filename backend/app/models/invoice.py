@@ -1,14 +1,15 @@
 from datetime import date, datetime
 from decimal import Decimal
 
-from sqlalchemy import Date, DateTime, ForeignKey, Numeric, String
+from sqlalchemy import UniqueConstraint, Date, DateTime, ForeignKey, Numeric, String
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
-from app.database import Base
+from app.database import Base, CompanyOwned
 
 
-class Invoice(Base):
+class Invoice(CompanyOwned, Base):
     __tablename__ = "invoices"
+    __table_args__ = (UniqueConstraint("company_id", "invoice_number"),)
 
     id: Mapped[int] = mapped_column(primary_key=True, index=True)
 
@@ -20,7 +21,6 @@ class Invoice(Base):
 
     invoice_number: Mapped[str] = mapped_column(
         String(50),
-        unique=True,
         nullable=False,
     )
 
@@ -104,7 +104,7 @@ class Invoice(Base):
     )
 
 
-class InvoiceItem(Base):
+class InvoiceItem(CompanyOwned, Base):
     __tablename__ = "invoice_items"
 
     id: Mapped[int] = mapped_column(primary_key=True, index=True)

@@ -43,6 +43,9 @@ from pathlib import Path
 
 from jinja2 import Environment, FileSystemLoader, select_autoescape
 
+from sqlalchemy import select
+from sqlalchemy.orm import object_session
+from app.models.company_settings import CompanySettings
 from app.models.quotation import Quotation
 from app.models.invoice import Invoice
 
@@ -153,6 +156,17 @@ def _file_uri(path: Path) -> str:
     return path.resolve().as_uri()
 
 
+def _letterhead(document):
+    if document.company_id == 1:
+        return dict(ntn_number=NTN_NUMBER, service_manager_name=SERVICE_MANAGER_NAME,
+                    header_logo_uri=_file_uri(HEADER_LOGO_PATH), footer_bar_uri=_file_uri(FOOTER_BAR_PATH),
+                    signature_uri=_file_uri(SIGNATURE_PATH), stamp_uri=_file_uri(STAMP_PATH))
+    db = object_session(document)
+    settings = db.scalar(select(CompanySettings).where(CompanySettings.company_id == document.company_id))
+    return dict(company_name=settings.company_name if settings else db.info["company_code"],
+                ntn_number=settings.ntn_number if settings else None)
+
+
 def _render_quotation_html(quotation: Quotation) -> str:
     template = _jinja_env.get_template("quotation.html")
 
@@ -179,11 +193,11 @@ def _render_quotation_html(quotation: Quotation) -> str:
     )
 
     return template.render(
+        **_letterhead(quotation),
         document_title="Quotation",
         document_number_label="Reference Number",
         document_number=quotation.reference_number,
         document_date=_fmt_date(quotation.date),
-        ntn_number=NTN_NUMBER,
         customer_name=quotation.customer_name,
         branch_name=quotation.branch_name,
         assigned_by=quotation.assigned_by,
@@ -195,11 +209,6 @@ def _render_quotation_html(quotation: Quotation) -> str:
         payment_terms=quotation.payment_terms,
         validity=quotation.validity,
         job_completion=quotation.job_completion,
-        service_manager_name=SERVICE_MANAGER_NAME,
-        header_logo_uri=_file_uri(HEADER_LOGO_PATH),
-        footer_bar_uri=_file_uri(FOOTER_BAR_PATH),
-        signature_uri=_file_uri(SIGNATURE_PATH),
-        stamp_uri=_file_uri(STAMP_PATH),
     )
 
 
@@ -225,11 +234,11 @@ def _render_invoice_html(invoice: Invoice) -> str:
     )
 
     return template.render(
+        **_letterhead(invoice),
         document_title="Invoice",
         document_number_label="Invoice Number",
         document_number=invoice.invoice_number,
         document_date=_fmt_date(invoice.invoice_date),
-        ntn_number=NTN_NUMBER,
         customer_name=invoice.customer_name,
         branch_name=invoice.branch_name,
         assigned_by=invoice.assigned_by,
@@ -241,11 +250,6 @@ def _render_invoice_html(invoice: Invoice) -> str:
         payment_terms=invoice.payment_terms,
         validity=None,
         job_completion=None,
-        service_manager_name=SERVICE_MANAGER_NAME,
-        header_logo_uri=_file_uri(HEADER_LOGO_PATH),
-        footer_bar_uri=_file_uri(FOOTER_BAR_PATH),
-        signature_uri=_file_uri(SIGNATURE_PATH),
-        stamp_uri=_file_uri(STAMP_PATH),
     )
 
 
@@ -271,12 +275,11 @@ def _render_receiving_html(invoice: Invoice) -> str:
     ]
 
     return template.render(
+        **_letterhead(invoice),
         document_date=_fmt_date(date.today()),
         branch_name=invoice.branch_name,
         pr_number=invoice.pr_number,
         items=items,
-        header_logo_uri=_file_uri(HEADER_LOGO_PATH),
-        footer_bar_uri=_file_uri(FOOTER_BAR_PATH),
     )
 
 

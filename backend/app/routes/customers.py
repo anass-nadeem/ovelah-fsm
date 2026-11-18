@@ -1,5 +1,7 @@
 from fastapi import APIRouter, Depends, HTTPException
-from sqlalchemy import select
+from sqlalchemy import select, update
+from app.models.invoice import Invoice
+from app.models.quotation import Quotation
 from sqlalchemy.orm import Session
 
 from app.database import get_db
@@ -123,6 +125,8 @@ def delete_customer(
             ),
         )
 
+    for document in (Quotation, Invoice):
+        db.execute(update(document).where(document.customer_id == customer_id).values(customer_id=None))
     db.delete(customer)
     db.commit()
 

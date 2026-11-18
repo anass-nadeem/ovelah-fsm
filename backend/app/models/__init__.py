@@ -1,3 +1,4 @@
+from app.models.company import Company, CompanySequence
 from app.models.customer import Customer
 from app.models.branch import Branch
 from app.models.item import Item
