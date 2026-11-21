@@ -12,7 +12,9 @@ The launch branch starts from the verified Phase 1 runtime. IES continues to use
 | Existing files | The currently inspected Windows storage directory was empty, and the active IES database contained no uploaded documents. Default IES letterhead assets ship in the application image. Future file copies verify references, sizes and SHA-256 hashes. |
 | Windows PDFs | Historical IES quotation and invoice smoke test passed against a fresh, read-only-source backup. |
 | Frontend and browser | The standard production build, TypeScript and lint passed. Edge verified all three staff roles, authorized photos, branding and PDF workflows, plus mobile navigation and layout at six widths. The production gateway passed HTTPS origin, named login redirect, proxy address and Secure cookie checks on loopback. |
-| Backend tests | All 12 passed on SQLite and again on PostgreSQL 17.12. Storage checks used the local filesystem and a simulated S3 client. |
+| Backend tests | All 12 passed on SQLite and again on PostgreSQL 17.12. |
+| S3 rehearsal | The official SDK used an isolated S3 emulator for real application upload and download, a repeated checksummed transfer of both photos and branding, and cross-company access denial. The selected live bucket still needs a provider check. |
+| Invitation and recovery rehearsal | A local STARTTLS relay accepted both messages. The delivered codes activated a sample staff member, reset their password and revoked the earlier session. Verification against the selected live mail account remains open. |
 | Local PostgreSQL recovery | Restarted a cold copy of an isolated cluster and matched every row fingerprint across all 23 tables. The restored ERP passed named login, tenant isolation, balances, PDF generation, continuing document numbers, and private photo access as the restricted production database role. |
 | Production Compose configuration | Validated with synthetic settings. Only the TLS proxy publishes host ports. PostgreSQL stays on the internal database network, and the API trusts the configured internal frontend address for client IP forwarding. |
 
@@ -45,11 +47,18 @@ Before opening online writes, rollback is reopening the unchanged localhost inst
 
 ## Hosting estimate
 
-Use one VPS with a private managed object bucket and an independent encrypted backup destination for the initial budget. Verify the VPS region and included traffic, object storage minimums and egress, backup retention costs, VAT, and any domain renewal once a host and region are selected. A verified current monthly and annual estimate remains open. Compare the providers' price sheets before committing to a purchase.
+The following public prices were checked on 22 November 2026. Treat advertised starting prices as estimates until the provider confirms the region, term, tax and checkout total.
 
-- [Hetzner Cloud](https://www.hetzner.com/cloud/) and [Hetzner Object Storage](https://www.hetzner.com/storage/object-storage/)
-- [DigitalOcean Droplets](https://www.digitalocean.com/pricing/droplets) and [DigitalOcean Spaces](https://www.digitalocean.com/pricing/spaces-object-storage)
-- [OVHcloud UK VPS](https://www.ovhcloud.com/en-gb/vps/)
+| Required item | Advertised starting monthly price | Annual equivalent |
+|---|---:|---:|
+| OVHcloud VPS-1 with 4 GB RAM, 40 GB SSD and advertised traffic allowance | £3.31 excluding VAT | £39.72 |
+| Hetzner private object storage with 1 TB storage and 1 TB egress included in its base price | €6.49 excluding VAT | €77.88 |
+| Independent AWS Lightsail object storage with 100 GB storage and 250 GB transfer for encrypted off-server backups | US$3.00 | US$36.00 |
+| **Starter annual total in the billed currencies** | **£3.31 + €6.49 + US$3.00** | **£39.72 + €77.88 + US$36.00** |
+
+The estimate assumes the existing domain can supply an application subdomain and the encrypted backup set fits the 100 GB allowance. Add any renewal, additional traffic, storage or backup retention, paid email service and taxes using the approved region's prices. The VPS's included short backup is useful for operational recovery. Independent encrypted copies are still part of the estimate. [OVHcloud VPS](https://www.ovhcloud.com/en-gb/vps/) · [Hetzner Object Storage](https://www.hetzner.com/storage/object-storage/) · [AWS Lightsail](https://aws.amazon.com/lightsail/pricing/)
+
+An AWS Lightsail Linux instance with a public IPv4 address and 4 GB of RAM is advertised at US$24 per month before storage and independent backups. Hetzner Cloud is also a candidate, but the retrieved page did not expose a comparable instance price for the chosen region. Confirm the checkout price and data-handling terms before selecting either. [AWS Lightsail](https://aws.amazon.com/lightsail/pricing/) · [Hetzner Cloud](https://www.hetzner.com/cloud/)
 
 ## Files
 

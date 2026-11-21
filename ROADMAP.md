@@ -1,16 +1,16 @@
 # OVELAH — MASTER ENGINEERING ROADMAP
 
-## Implementation status on 21 November 2026
+## Implementation status on 22 November 2026
 
 | Phase | State |
 |---|---|
 | 0 | Existing local installation inspected. The initial eight-part review is in [TECHNICAL-AUDIT.md](TECHNICAL-AUDIT.md). |
 | 2 | Implemented in the isolated Phase 2 checkout. The company isolation scenario and both read-only-source migration rehearsals passed. |
-| 3 | Automated checks passed. IES confirmed the named owner sign-in on the restored copy. Staff workflow acceptance and live invitation and recovery email verification remain open. [Phase 3 verification, demo and recovery](PHASE-3.md) |
+| 3 | IES confirmed named owner sign-in. Automated staff workflow and local SMTP invitation and recovery checks passed. Final staff acceptance and delivery from the live sender remain open. [Phase 3 verification, demo and recovery](PHASE-3.md) |
 | 4 | Company settings, private branding assets, and document snapshots implemented on a separate branch. Migration, browser and historical PDF checks passed. [Phase 4 verification and demo](PHASE-4.md) |
 | 5 | Responsive navigation, card lists and forms are implemented. Edge layout and touch checks passed at six viewport widths. Physical device verification is part of final acceptance. [Phase 5 verification](PHASE-5.md) |
 | 1 | Runtime configuration and PostgreSQL schema support verified. Historical IES PDFs rendered on Windows and Linux. Compose configuration passed validation, with full container startup pending. [Phase 1 verification](PHASE-1.md) |
-| 6 | Both IES-to-PostgreSQL transfers and a local recovery drill passed. Production proxy, private file transfer and backup tooling are implemented. Full container startup, live bucket and email checks, production backup restoration and cutover approval remain open. [Phase 6 rehearsal](PHASE-6.md) |
+| 6 | Both IES-to-PostgreSQL transfers, a local recovery drill and an S3 emulator rehearsal passed. A hosting estimate is documented. Full container startup, live provider checks, production backup restoration and cutover approval remain open. [Phase 6 rehearsal](PHASE-6.md) |
 | 7 | UK document settings and mixed-rate VAT invoicing are implemented and tested locally. The privacy review, supported scope and website access blocker are recorded in [Phase 7 readiness](PHASE-7.md). |
 
 Complete the roadmap phases before adding Google sign-in, expanded owner and employee dashboards, or additional privacy features. The roadmap includes role enforcement, data protection and the UK privacy readiness review.
