@@ -1,5 +1,5 @@
 """Process environment for the local Windows app and the packaged runtime."""
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 import os
 from pathlib import Path
 from urllib.parse import urlsplit
@@ -34,7 +34,7 @@ def parse_origin(value, *, production):
 @dataclass(frozen=True)
 class RuntimeSettings:
     production: bool
-    database_url: str
+    database_url: str = field(repr=False)
     cors_origins: tuple[str, ...]
     storage_dir: Path
     auth_config: Path

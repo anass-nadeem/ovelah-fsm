@@ -9,7 +9,7 @@
 | 3 | Automated checks passed. IES confirmed the named owner sign-in on the restored copy. Staff workflow acceptance and live invitation and recovery email verification remain open. [Phase 3 verification, demo and recovery](PHASE-3.md) |
 | 4 | Company settings, private branding assets, and document snapshots implemented on a separate branch. Migration, browser and historical PDF checks passed. [Phase 4 verification and demo](PHASE-4.md) |
 | 5 | Responsive navigation, card lists and forms are implemented. Edge layout and touch checks passed at six viewport widths. Physical device verification is part of final acceptance. [Phase 5 verification](PHASE-5.md) |
-| 1 | Runtime configuration, PostgreSQL schema support, and Docker packaging implemented. Windows and PostgreSQL checks passed. Native Linux PDF verification is in progress. [Phase 1 verification](PHASE-1.md) |
+| 1 | Runtime configuration and PostgreSQL schema support verified. Historical IES PDFs rendered on Windows and Linux. Compose configuration passed validation, with full container startup pending. [Phase 1 verification](PHASE-1.md) |
 | 6 | Deployment and migration of the operating installation require explicit approval. |
 | 7 | UK configuration and market readiness follow the preceding phases. |
 

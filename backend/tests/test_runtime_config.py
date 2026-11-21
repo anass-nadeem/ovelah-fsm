@@ -18,12 +18,13 @@ class RuntimeConfigTests(TestCase):
     def test_production_validation(self):
         env = {
             "OVELAH_ENV": "production",
-            "DATABASE_URL": "postgresql://qa@database/ovelah",
+            "DATABASE_URL": "postgresql://qa:synthetic-secret@database/ovelah",
             "CORS_ORIGINS": "https://portal.example.com/, https://erp.example.com",
             "OVELAH_STORAGE_DIR": "/tmp/ovelah",
         }
         result = RuntimeSettings.from_env(env)
-        self.assertEqual(result.database_url, "postgresql+psycopg://qa@database/ovelah")
+        self.assertEqual(result.database_url, "postgresql+psycopg://qa:synthetic-secret@database/ovelah")
+        self.assertNotIn("synthetic-secret", repr(result))
         self.assertEqual(result.cors_origins, ("https://portal.example.com", "https://erp.example.com"))
         for field, bad in [
             ("DATABASE_URL", ""), ("DATABASE_URL", "sqlite:///production.db"),

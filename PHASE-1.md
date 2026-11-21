@@ -39,10 +39,11 @@ This phase prepares an empty PostgreSQL schema. Rehearsed transfer of IES databa
 | Backend integration tests | Eight passed using disposable SQLite databases and again using PostgreSQL 17.12. PostgreSQL ran the complete Alembic chain and exercised tenant scope, account permissions and concurrent quotation numbering. |
 | IES SQLite migration | Both local IES sources passed integrity, historical value and repeated-upgrade checks on disposable copies. |
 | Windows browser and PDF | The default Windows build passed desktop account, photo, branding and document workflows in Edge. The Windows renderer also generated historical IES quotation and invoice PDFs from a read-only source copy. |
+| Native Linux PDF | Debian 12 under WSL generated a historical IES quotation and invoice from a disposable SQLite backup using Python 3.11 and WeasyPrint 70. Both documents rendered in memory. |
 | Frontend startup and alternate API origin | Passed TypeScript and the production build. Invalid production origins stopped startup. The configured HTTPS origin received Secure, HttpOnly cookies. The combined mobile workflow passed at six viewport widths with a non-local public API origin. |
 | Docker Compose configuration | The official Compose v5.6.0 CLI validated the rehearsal and production-reference environments. |
 
-The full Docker image build and Compose startup remain part of the container rehearsal before deployment.
+Docker Engine was unavailable during verification. The full image build and Compose startup remain part of the container rehearsal before deployment.
 
 ## File inventory
 
