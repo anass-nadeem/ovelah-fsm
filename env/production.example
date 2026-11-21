@@ -1,12 +1,25 @@
 # Reference only. Supply credentials in the private deployment environment.
 OVELAH_ENV=production
 POSTGRES_DB=ovelah
-POSTGRES_USER=ovelah
+POSTGRES_USER=ovelah_migrator
 POSTGRES_PASSWORD=
+# The runtime URL must connect as ovelah_app. The migration URL uses POSTGRES_USER.
+OVELAH_DB_RUNTIME_PASSWORD=
 DATABASE_URL=
+OVELAH_MIGRATION_DATABASE_URL=
+OVELAH_HOST=erp.example.com
+OVELAH_ACME_EMAIL=
 CORS_ORIGINS=https://erp.example.com
 OVELAH_APP_ORIGIN=https://erp.example.com
-NEXT_PUBLIC_API_URL=https://api.example.com
+NEXT_PUBLIC_API_URL=https://api.ovelah.invalid
+OVELAH_OBJECT_BUCKET=
+OVELAH_OBJECT_ENDPOINT=
+AWS_REGION=
+AWS_ACCESS_KEY_ID=
+AWS_SECRET_ACCESS_KEY=
+# Set both together if the default private subnet overlaps the host network.
+OVELAH_APPLICATION_SUBNET=172.30.66.0/24
+OVELAH_FRONTEND_PROXY_IP=172.30.66.5
 OVELAH_SMTP_HOST=
 OVELAH_SMTP_PORT=587
 OVELAH_SMTP_USER=

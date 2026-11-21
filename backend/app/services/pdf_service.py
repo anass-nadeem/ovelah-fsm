@@ -36,6 +36,7 @@ import re
 import shutil
 import subprocess
 import tempfile
+from base64 import b64encode
 from datetime import date
 from decimal import Decimal
 from io import BytesIO
@@ -48,7 +49,7 @@ from sqlalchemy.orm import object_session
 from app.models.company_settings import CompanySettings
 from app.models.quotation import Quotation
 from app.models.invoice import Invoice
-from app.services.brand_assets import path_for
+from app.services import brand_assets
 
 BACKEND_DIR = Path(__file__).resolve().parent.parent.parent
 APP_DIR = BACKEND_DIR / "app"
@@ -172,8 +173,10 @@ def _letterhead(document):
         assets = snapshot.get("assets", {})
 
         def asset(kind, fallback=None):
-            path = path_for(document.company_id, assets.get(kind)) or (fallback if is_ies else None)
-            return _file_uri(path) if path and path.is_file() else None
+            data = brand_assets.read(document.company_id, assets.get(kind))
+            if data is not None:
+                return "data:image/png;base64," + b64encode(data).decode("ascii")
+            return _file_uri(fallback) if is_ies and fallback and fallback.is_file() else None
 
         return {
             "company_name": snapshot.get("company_name"),

@@ -1,10 +1,9 @@
 """Private, normalized job photos stored outside the web root."""
 import io
-import re
 import secrets
 
 from fastapi import APIRouter, Depends, HTTPException, Request
-from fastapi.responses import FileResponse
+from fastapi.responses import Response
 from PIL import Image, UnidentifiedImageError
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -14,6 +13,7 @@ from app.accounts import record
 from app.config import settings
 from app.database import get_db
 from app.models import Document, Job
+from app.services import private_storage
 
 router = APIRouter(prefix="/attachments")
 PHOTO_ROOT = settings.storage_dir / "job-photos"
@@ -31,26 +31,16 @@ def save_photo(db, job_id, payload, media):
             clean.info.clear()
     except (OSError, ValueError, Image.DecompressionBombError, UnidentifiedImageError):
         raise HTTPException(422,"Use a valid JPEG or PNG photo up to 16 megapixels.")
-    directory = PHOTO_ROOT / str(db.info["company_id"])
-    directory.mkdir(exist_ok=True,parents=True)
     key = secrets.token_hex(24)+".jpg"
-    path = directory / key
-    with path.open("xb") as stream:
-        try:
-            clean.save(stream,format="JPEG",quality=88)
-        except Exception:
-            stream.close()
-            path.unlink(missing_ok=True)
-            raise
-    try:
-        photo = Document(job_id=job_id,document_type="job-photo",file_name="job-photo.jpg",file_path=key)
-        db.add(photo)
-        db.flush()
-        record(db,db.info["company_id"],db.info["user_id"],"photo.upload",photo.id)
-        db.commit()
-    except Exception:
-        path.unlink(missing_ok=True)
-        raise
+    buffer = io.BytesIO()
+    clean.save(buffer, format="JPEG", quality=88)
+    private_storage.write(PHOTO_ROOT, "job-photos", db.info["company_id"], key, buffer.getvalue())
+    # A lost connection during COMMIT can leave a durable row. Keep its image.
+    photo = Document(job_id=job_id,document_type="job-photo",file_name="job-photo.jpg",file_path=key)
+    db.add(photo)
+    db.flush()
+    record(db,db.info["company_id"],db.info["user_id"],"photo.upload",photo.id)
+    db.commit()
     return {"id":photo.id}
 
 
@@ -82,11 +72,14 @@ def download_photo(job_id:int, photo_id:int, db: Session=Depends(get_db)):
     if not db.get(Job,job_id):
         raise HTTPException(404,"Job unavailable.")
     photo=db.get(Document,photo_id)
-    if not photo or photo.job_id!=job_id or photo.document_type!="job-photo" or not re.fullmatch(r"[0-9a-f]{48}\.jpg",photo.file_path):
+    if not photo or photo.job_id!=job_id or photo.document_type!="job-photo":
         raise HTTPException(404,"Photo unavailable.")
-    path=PHOTO_ROOT / str(db.info["company_id"]) / photo.file_path
-    if not path.is_file():
+    data = private_storage.read(PHOTO_ROOT, "job-photos", db.info["company_id"], photo.file_path)
+    if data is None:
         raise HTTPException(404,"Photo unavailable.")
     record(db,db.info["company_id"],db.info["user_id"],"photo.download",photo.id)
     db.commit()
-    return FileResponse(path,media_type="image/jpeg",filename="job-photo.jpg",headers={"Cache-Control":"no-store","X-Content-Type-Options":"nosniff"})
+    return Response(data, media_type="image/jpeg", headers={
+        "Content-Disposition": 'attachment; filename="job-photo.jpg"',
+        "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff",
+    })

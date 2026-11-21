@@ -1,4 +1,6 @@
 from unittest import TestCase
+from unittest.mock import patch
+from types import SimpleNamespace
 
 from fastapi.testclient import TestClient
 
@@ -46,3 +48,12 @@ class RuntimeConfigTests(TestCase):
             denied = client.options("/auth/login", headers={**headers, "Origin": "https://unlisted.example"})
             self.assertEqual(denied.status_code, 400)
             self.assertNotIn("access-control-allow-origin", denied.headers)
+
+    def test_production_requires_named_sessions(self):
+        production = SimpleNamespace(production=True)
+        with patch("app.auth.settings", production), TestClient(app) as client:
+            with patch("app.routes.auth.throttle"):
+                login = client.post("/auth/login", json={"company": "IES", "password": "sample"})
+            self.assertEqual(login.status_code, 404)
+            self.assertEqual(client.get("/customers/", headers={"Authorization": "Bearer sample"}).status_code, 401)
+            self.assertEqual(client.get("/customers/?token=sample").status_code, 401)

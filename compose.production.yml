@@ -1,0 +1,70 @@
+# Apply after docker-compose.yml with a private, production-only environment file.
+services:
+  postgres:
+    restart: unless-stopped
+    environment:
+      OVELAH_DB_RUNTIME_PASSWORD: ${OVELAH_DB_RUNTIME_PASSWORD:?Set the runtime database password}
+    volumes:
+      - ./deploy/postgres-init.sh:/docker-entrypoint-initdb.d/10-ovelah-roles.sh:ro
+    networks: [database]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\""]
+  migrate:
+    environment:
+      DATABASE_URL: ${OVELAH_MIGRATION_DATABASE_URL:?Set the migration database URL}
+    networks: [database]
+  backend:
+    restart: unless-stopped
+    ports: !reset []
+    networks: [database, application]
+    environment:
+      OVELAH_OBJECT_BUCKET: ${OVELAH_OBJECT_BUCKET:?Set a private storage bucket}
+      OVELAH_OBJECT_ENDPOINT: ${OVELAH_OBJECT_ENDPOINT:-}
+      AWS_REGION: ${AWS_REGION:?Set the storage region}
+      AWS_ACCESS_KEY_ID: ${AWS_ACCESS_KEY_ID:?Set the storage access key}
+      AWS_SECRET_ACCESS_KEY: ${AWS_SECRET_ACCESS_KEY:?Set the storage secret key}
+      AWS_SESSION_TOKEN: ${AWS_SESSION_TOKEN:-}
+      AWS_EC2_METADATA_DISABLED: "true"
+      FORWARDED_ALLOW_IPS: ${OVELAH_FRONTEND_PROXY_IP:-172.30.66.5}
+  frontend:
+    restart: unless-stopped
+    ports: !reset []
+    networks:
+      edge:
+      application:
+        ipv4_address: ${OVELAH_FRONTEND_PROXY_IP:-172.30.66.5}
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/account').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+  proxy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    depends_on:
+      frontend:
+        condition: service_healthy
+    environment:
+      OVELAH_HOST: ${OVELAH_HOST:?Set the Ovelah hostname}
+      OVELAH_ACME_EMAIL: ${OVELAH_ACME_EMAIL:?Set the certificate contact email}
+    ports:
+      - "80:80"
+      - "443:443"
+    networks: [edge, application]
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - certificates:/data
+      - proxy_config:/config
+
+networks:
+  database:
+    internal: true
+  application:
+    ipam:
+      config:
+        - subnet: ${OVELAH_APPLICATION_SUBNET:-172.30.66.0/24}
+  edge:
+
+volumes:
+  certificates:
+  proxy_config:

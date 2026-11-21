@@ -17,6 +17,7 @@ COPY --from=build --chown=node:node /app/lib/origins.mjs /app/lib/runtimeConfig.
 COPY --from=build --chown=node:node /app/node_modules ./node_modules
 COPY --from=build --chown=node:node /app/.next ./.next
 COPY --from=build --chown=node:node /app/public ./public
+COPY --from=build /app/app/fonts/OFL.txt ./licenses/fonts.txt
 USER node
 EXPOSE 3000
 CMD ["node", "node_modules/next/dist/bin/next", "start", "-H", "0.0.0.0"]

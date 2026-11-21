@@ -3,6 +3,7 @@ import { requestOrigin, serverRuntime } from "@/lib/apiServer";
 
 // Preserve the backend's PDF filename for existing shared logins without placing a login token in a URL.
 export async function POST(request: NextRequest) {
+  if (process.env.OVELAH_ENV === "production") return new NextResponse(null, {status:404});
   const { internalOrigin, appOrigin } = serverRuntime();
   if (request.headers.get("origin") !== requestOrigin(request, appOrigin)) return new NextResponse(null,{status:403});
   const form = await request.formData();

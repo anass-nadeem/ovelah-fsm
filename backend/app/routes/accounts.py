@@ -6,7 +6,6 @@ from email.message import EmailMessage
 from typing import Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Request, Response
-from fastapi.responses import FileResponse
 from pydantic import BaseModel, ConfigDict, EmailStr, Field, StringConstraints
 from typing_extensions import Annotated
 from sqlalchemy import delete, select, update
@@ -20,7 +19,7 @@ from app.models import Job
 from app.models.company import Company
 from app.models.company_settings import CompanySettings
 from app.permissions import PERMISSIONS
-from app.services.brand_assets import path_for
+from app.services import brand_assets
 
 router = APIRouter()
 Role = Literal["owner","office","technician"]
@@ -119,10 +118,10 @@ def company_logo(identity=Depends(require_auth)):
     with Session(database.engine) as db:
         settings = db.scalar(select(CompanySettings).where(CompanySettings.company_id == identity.id))
         key = (settings.brand_assets or {}).get("logo") if settings else None
-    path = path_for(identity.id, key)
-    if not path:
+    data = brand_assets.read(identity.id, key)
+    if data is None:
         raise HTTPException(404, "Company logo is unavailable.")
-    return FileResponse(path, media_type="image/png", headers={
+    return Response(data, media_type="image/png", headers={
         "Cache-Control": "private, no-store", "X-Content-Type-Options": "nosniff",
     })
 

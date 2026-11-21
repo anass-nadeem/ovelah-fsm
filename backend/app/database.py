@@ -15,6 +15,7 @@ def enable_foreign_keys(connection, _record):
 
 
 def make_engine(url, **options):
+    options.setdefault("hide_parameters", True)
     if make_url(url).get_backend_name() == "sqlite":
         db_engine = create_engine(url, connect_args={"check_same_thread": False, "timeout": 30}, **options)
         event.listen(db_engine, "connect", enable_foreign_keys)

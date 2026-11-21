@@ -1,21 +1,17 @@
 """Bounded, private branding images with immutable filenames for document snapshots."""
 from io import BytesIO
-import re
 import secrets
 
 from fastapi import HTTPException
 from PIL import Image
 from app.config import settings
+from app.services import private_storage
 
 ROOT = settings.storage_dir / "branding"
 
 
-def path_for(company_id, key):
-    if key and re.fullmatch(r"[a-f0-9]{48}\.png", key):
-        path = ROOT / str(company_id) / key
-        if path.is_file():
-            return path
-    return None
+def read(company_id, key):
+    return private_storage.read(ROOT, "branding", company_id, key)
 
 
 def save(company_id, payload):
@@ -31,14 +27,6 @@ def save(company_id, payload):
     except (OSError, ValueError, Image.DecompressionBombError) as exc:
         raise HTTPException(422, "Use a valid PNG or JPEG up to 8 megapixels.") from exc
 
-    directory = ROOT / str(company_id)
-    directory.mkdir(parents=True, exist_ok=True)
     key = secrets.token_hex(24) + ".png"
-    path = directory / key
-    try:
-        with path.open("xb") as handle:
-            handle.write(buffer.getvalue())
-    except OSError:
-        path.unlink(missing_ok=True)
-        raise
-    return key, path
+    private_storage.write(ROOT, "branding", company_id, key, buffer.getvalue())
+    return key

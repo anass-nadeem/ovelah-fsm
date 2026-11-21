@@ -1,3 +1,4 @@
+import { isIP } from "node:net";
 import { NextRequest, NextResponse } from "next/server";
 import { requestOrigin, serverRuntime } from "@/lib/apiServer";
 
@@ -24,10 +25,16 @@ async function forward(request: NextRequest, context: { params: Promise<{ segmen
   const token = request.cookies.get(SESSION)?.value;
   const headers = new Headers();
   if (token) headers.set("Authorization", "Session " + token);
+  // In production Caddy is the only frontend ingress and sets the client address.
+  const client = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim();
+  if (process.env.OVELAH_ENV === "production" && client && isIP(client))
+    headers.set("X-Forwarded-For", client);
   const contentType = request.headers.get("content-type");
   if (contentType) headers.set("Content-Type",contentType);
   // Node fetch needs a replayable body to return an upstream 401 to the browser.
-  const options: RequestInit = {method,headers,cache:"no-store",redirect:"error"};
+  const options: RequestInit = {
+    method, headers, cache:"no-store", redirect:"error", signal:AbortSignal.timeout(120_000)
+  };
   if (method !== "GET" && request.body) {
     const reader = request.body.getReader();
     const chunks: ArrayBuffer[] = [];
@@ -44,7 +51,12 @@ async function forward(request: NextRequest, context: { params: Promise<{ segmen
     }
     options.body = new Blob(chunks);
   }
-  const upstream = await fetch(url,options);
+  let upstream: Response;
+  try {
+    upstream = await fetch(url,options);
+  } catch {
+    return NextResponse.json({detail:"The ERP is temporarily unavailable."}, {status:503});
+  }
   if (isLogin && upstream.ok) {
     const { session, expires_in } = await upstream.json();
     const response = NextResponse.json({ok:true}, {headers:{"Cache-Control":"no-store"}});

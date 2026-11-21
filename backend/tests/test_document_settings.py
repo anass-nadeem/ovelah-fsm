@@ -107,7 +107,7 @@ class DocumentSettingsTests(TestCase):
                 html = client.get(path, headers=self.test).text
                 for expected in ("Sample Supplier", "Sample Address", "GBP 120.06", "VAT (20%)", "#124370"):
                     self.assertIn(expected, html)
-                self.assertIn("/branding/", html)
+                self.assertIn('src="data:image/png;base64,iVBOR', html)
                 self.assertNotIn("New Supplier", html)
                 self.assertEqual(client.get(path, headers=self.ies).status_code, 404)
             legacy = client.get(f"/quotations/{old_ies['id']}/pdf", headers=self.ies).text

@@ -48,8 +48,11 @@ from app.models.credit import Credit
 
 
 app = FastAPI(
-    title="Infinity Engineering Solutions ERP",
+    title="Ovelah ERP",
     version="1.0.0",
+    docs_url=None if settings.production else "/docs",
+    redoc_url=None if settings.production else "/redoc",
+    openapi_url=None if settings.production else "/openapi.json",
 )
 
 

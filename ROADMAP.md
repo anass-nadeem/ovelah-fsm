@@ -10,7 +10,7 @@
 | 4 | Company settings, private branding assets, and document snapshots implemented on a separate branch. Migration, browser and historical PDF checks passed. [Phase 4 verification and demo](PHASE-4.md) |
 | 5 | Responsive navigation, card lists and forms are implemented. Edge layout and touch checks passed at six viewport widths. Physical device verification is part of final acceptance. [Phase 5 verification](PHASE-5.md) |
 | 1 | Runtime configuration and PostgreSQL schema support verified. Historical IES PDFs rendered on Windows and Linux. Compose configuration passed validation, with full container startup pending. [Phase 1 verification](PHASE-1.md) |
-| 6 | Deployment and migration of the operating installation require explicit approval. |
+| 6 | Both IES-to-PostgreSQL transfers and a local recovery drill passed. Production proxy, private file transfer and backup tooling are implemented. Full container startup, live bucket and email checks, production backup restoration and cutover approval remain open. [Phase 6 rehearsal](PHASE-6.md) |
 | 7 | UK configuration and market readiness follow the preceding phases. |
 
 Complete the roadmap phases before adding Google sign-in, expanded owner and employee dashboards, or additional privacy features. The roadmap includes role enforcement, data protection and the UK privacy readiness review.

@@ -1,7 +1,7 @@
 from typing import Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Request
-from fastapi.responses import FileResponse
+from fastapi.responses import Response
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 from starlette.concurrency import run_in_threadpool
@@ -122,10 +122,10 @@ def view_asset(kind: AssetKind, db: Session = Depends(get_db)):
         check(db.info["role"], "settings.write")
     settings = company_settings(db)
     key = (settings.brand_assets or {}).get(kind) if settings else None
-    path = brand_assets.path_for(db.info["company_id"], key)
-    if not path:
+    data = brand_assets.read(db.info["company_id"], key)
+    if data is None:
         raise HTTPException(404, "Branding image is unavailable.")
-    return FileResponse(path, media_type="image/png", headers={
+    return Response(data, media_type="image/png", headers={
         "Cache-Control": "private, no-store", "X-Content-Type-Options": "nosniff",
     })
 
@@ -133,13 +133,9 @@ def view_asset(kind: AssetKind, db: Session = Depends(get_db)):
 def replace_asset(db, kind, image):
     begin_write(db, db.info["company_id"])
     settings = get_or_create_settings(db)
-    key, path = brand_assets.save(db.info["company_id"], image)
-    try:
-        settings.brand_assets = {**(settings.brand_assets or {}), kind: key}
-        db.commit()
-    except Exception:
-        path.unlink(missing_ok=True)
-        raise
+    key = brand_assets.save(db.info["company_id"], image)
+    settings.brand_assets = {**(settings.brand_assets or {}), kind: key}
+    db.commit()
     return settings_response(settings)
 
 
