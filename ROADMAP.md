@@ -6,7 +6,7 @@
 |---|---|
 | 0 | Existing local installation inspected. The initial eight-part review is in [TECHNICAL-AUDIT.md](TECHNICAL-AUDIT.md). |
 | 2 | Implemented in the isolated Phase 2 checkout. The company isolation scenario and both read-only-source migration rehearsals passed. |
-| 3 | Implemented and verified with disposable databases and Edge. The named IES owner and real email delivery still require acceptance. [Phase 3 verification, demo and recovery](PHASE-3.md) |
+| 3 | Implemented and verified with disposable databases and Edge. The named owner is prepared on the restored IES copy. Staff acceptance and real email delivery remain open. [Phase 3 verification, demo and recovery](PHASE-3.md) |
 | 4 and 5 | Await named-account acceptance. |
 | 1 | Scheduled after branding and mobile verification. |
 | 6 | Deployment and migration of the operating installation require explicit approval. |

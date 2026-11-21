@@ -30,6 +30,8 @@ The email contains a single-use code valid for 30 minutes. Staff enter it on **U
 
 ## First real owner and acceptance
 
+An IES acceptance database has been restored on the operator workstation. The confirmed temporary owner is provisioned there and can set a password from the local acceptance launcher. A disposable duplicate passed owner sign-in, role and business-record reads, historical quotation and invoice PDF rendering, and logout. The Windows PDF renderer handled the fallback when the Python library could not load its native dependencies.
+
 Obtain the authorized IES owner's full name and verified login email. The sender address is a separate decision. On an explicitly selected, restored acceptance database, run `python bootstrap_owner.py --company IES` from the isolated backend environment after applying its migrations. Set `INFINITY_DATABASE_URL` to the restored SQLite file's absolute URL first. The owner enters their password at the hidden prompt. The command only creates the first owner of an existing company.
 
 IES acceptance includes the owner and staff signing in, reviewing actual role assignments, and performing a representative customer → branch → job → quotation → invoice → PDF workflow on the restored copy. Compare the records, totals, numbering and documents to existing IES examples. Record acceptance before scheduling any change to the shared login. The two historical links to a missing branch require a separate business reconciliation.
@@ -51,7 +53,7 @@ The Phase 3 downgrade deliberately refuses to drop identity and audit data. To r
 | Frontend lint, TypeScript and production build | Passed. |
 | Edge browser workflow | Passed for owner, office staff and technician. Verified failed and successful sign-in, role navigation, session revocation, same-origin checks, job assignment, saved completion notes, job photo upload and download, and Windows invoice PDF generation on sample records. |
 
-Gmail delivery, a real named IES owner and staff acceptance on a restored IES copy remain open.
+Gmail delivery and staff acceptance on the restored IES copy remain open. The named owner's personal password setup and first sign-in are part of that acceptance.
 
 From the isolated backend directory, run `python -m unittest discover -s tests` and `python tests/rehearse_migration.py "<source-db-path>"`. The API scenarios use temporary databases and test accounts. From the isolated frontend directory, run `npm run lint` and `npm run build`, followed by `python tests/browser_staff.py` in the backend with Playwright and Edge available.
 
