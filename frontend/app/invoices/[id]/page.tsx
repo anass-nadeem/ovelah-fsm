@@ -1,5 +1,7 @@
 "use client";
 
+import MobileCell from "@/components/shared/MobileCell";
+
 import { documentDate, documentMoney, type DocumentDisplay } from "@/lib/documentDisplay";
 import { useIdentity } from "@/lib/identity";
 
@@ -117,7 +119,7 @@ export default function InvoiceDetailPage() {
 
   if (loading) {
     return (
-      <main className="min-h-screen bg-gray-50 p-6 md:p-10">
+      <main className="min-h-screen bg-gray-50 p-4 sm:p-6 md:p-10">
         <div className="mx-auto max-w-7xl">
           <div className="rounded-2xl border border-gray-200 bg-white px-6 py-16 text-center shadow-sm">
             <p className="text-sm text-gray-500">
@@ -131,7 +133,7 @@ export default function InvoiceDetailPage() {
 
   if (error || !invoice) {
     return (
-      <main className="min-h-screen bg-gray-50 p-6 md:p-10">
+      <main className="min-h-screen bg-gray-50 p-4 sm:p-6 md:p-10">
         <div className="mx-auto max-w-7xl">
           <div className="rounded-2xl border border-red-200 bg-red-50 px-6 py-8">
             <h1 className="text-lg font-semibold text-red-800">
@@ -155,7 +157,7 @@ export default function InvoiceDetailPage() {
   }
 
   return (
-    <main className="min-h-screen bg-gray-50 p-6 md:p-10">
+    <main className="min-h-screen bg-gray-50 p-4 sm:p-6 md:p-10">
       <div className="mx-auto max-w-7xl space-y-6">
 
         {/* Header */}
@@ -183,7 +185,7 @@ export default function InvoiceDetailPage() {
             </p>
           </div>
 
-          <div className="flex gap-3">
+          <div className="flex flex-wrap gap-3">
             <button
               type="button"
               onClick={handleDownloadPdf}
@@ -329,68 +331,68 @@ export default function InvoiceDetailPage() {
           </div>
 
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[900px] border-collapse text-sm">
+            <table role="table" aria-label="Invoice line items" className="mobile-cards w-full min-w-[900px] border-collapse text-sm">
 
-              <thead>
-                <tr className="border-b border-gray-200 bg-gray-50">
+              <thead role="rowgroup">
+                <tr role="row" className="border-b border-gray-200 bg-gray-50">
 
-                  <th className="w-16 px-4 py-3 text-left font-semibold text-gray-600">
+                  <th role="columnheader" scope="col" className="w-16 px-4 py-3 text-left font-semibold text-gray-600">
                     Sr.
                   </th>
 
-                  <th className="px-4 py-3 text-left font-semibold text-gray-600">
+                  <th role="columnheader" scope="col" className="px-4 py-3 text-left font-semibold text-gray-600">
                     Description
                   </th>
 
-                  <th className="w-24 px-4 py-3 text-right font-semibold text-gray-600">
+                  <th role="columnheader" scope="col" className="w-24 px-4 py-3 text-right font-semibold text-gray-600">
                     Qty
                   </th>
 
-                  <th className="w-24 px-4 py-3 text-left font-semibold text-gray-600">
+                  <th role="columnheader" scope="col" className="w-24 px-4 py-3 text-left font-semibold text-gray-600">
                     UOM
                   </th>
 
-                  <th className="w-36 px-4 py-3 text-right font-semibold text-gray-600">
+                  <th role="columnheader" scope="col" className="w-36 px-4 py-3 text-right font-semibold text-gray-600">
                     Unit Rate
                   </th>
 
-                  <th className="w-40 px-4 py-3 text-right font-semibold text-gray-600">
+                  <th role="columnheader" scope="col" className="w-40 px-4 py-3 text-right font-semibold text-gray-600">
                     Amount
                   </th>
 
                 </tr>
               </thead>
 
-              <tbody>
+              <tbody role="rowgroup">
                 {invoice.items.map((item) => (
-                  <tr
+                  <tr role="row"
                     key={item.id}
                     className="border-b border-gray-100 last:border-b-0"
                   >
 
-                    <td className="px-4 py-4 text-gray-500">
+                    <MobileCell label="Sr." className="px-4 py-4 text-gray-500">
                       {item.sr_no}
-                    </td>
+                    </MobileCell>
 
-                    <td className="px-4 py-4 font-medium text-gray-800">
+                    <MobileCell label="Description" className="px-4 py-4 font-medium text-gray-800">
                       {item.description}
-                    </td>
+                    </MobileCell>
 
-                    <td className="px-4 py-4 text-right text-gray-700">
+                    <MobileCell label="Qty" className="px-4 py-4 text-right text-gray-700">
                       {formatQty(item.qty)}
-                    </td>
+                    </MobileCell>
 
-                    <td className="px-4 py-4 text-gray-600">
+                    <MobileCell label="UOM" className="px-4 py-4 text-gray-600">
                       {item.uom}
-                    </td>
+                    </MobileCell>
 
-                    <td className="px-4 py-4 text-right text-gray-700">
+                    <MobileCell label="Unit Rate" className="px-4 py-4 text-right text-gray-700">
                       Rs. {formatNumber(item.unit_rate)}
-                    </td>
+                    </MobileCell>
 
-                    <td className="px-4 py-4 text-right font-medium text-gray-900">
+                    <MobileCell label="Amount" className="px-4 py-4 text-right font-medium text-gray-900">
                       Rs. {formatNumber(item.amount)}
-                    </td>
+                    </MobileCell>
 
                   </tr>
                 ))}

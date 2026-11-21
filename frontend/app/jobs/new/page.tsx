@@ -111,7 +111,7 @@ export default function NewJobPage() {
   }
 
   return (
-    <main className="min-h-screen bg-gray-50 p-6 md:p-10">
+    <main className="min-h-screen bg-gray-50 p-4 sm:p-6 md:p-10">
       <div className="mx-auto max-w-3xl space-y-8">
 
         {/* Header */}
@@ -133,11 +133,11 @@ export default function NewJobPage() {
 
             {/* Customer */}
             <div>
-              <label className="mb-2 block text-sm font-medium text-gray-700">
+              <label htmlFor="app-jobs-new-page-customer" className="mb-2 block text-sm font-medium text-gray-700">
                 Customer
               </label>
 
-              <select
+              <select id="app-jobs-new-page-customer"
                 value={customerId}
                 onChange={(e) => {
                   setCustomerId(
@@ -159,11 +159,11 @@ export default function NewJobPage() {
 
             {/* Branch */}
             <div>
-              <label className="mb-2 block text-sm font-medium text-gray-700">
+              <label htmlFor="app-jobs-new-page-branch" className="mb-2 block text-sm font-medium text-gray-700">
                 Branch
               </label>
 
-              <select
+              <select id="app-jobs-new-page-branch"
                 value={branchId}
                 onChange={(e) =>
                   setBranchId(e.target.value ? Number(e.target.value) : "")
@@ -185,11 +185,11 @@ export default function NewJobPage() {
 
             {/* Complaint Date */}
             <div>
-              <label className="mb-2 block text-sm font-medium text-gray-700">
+              <label htmlFor="app-jobs-new-page-complaint-date" className="mb-2 block text-sm font-medium text-gray-700">
                 Complaint Date
               </label>
 
-              <input
+              <input id="app-jobs-new-page-complaint-date"
                 type="date"
                 value={complaintDate}
                 onChange={(e) => setComplaintDate(e.target.value)}
@@ -199,11 +199,11 @@ export default function NewJobPage() {
 
             {/* PR Number */}
             <div>
-              <label className="mb-2 block text-sm font-medium text-gray-700">
+              <label htmlFor="app-jobs-new-page-pr-number-if-already-provided" className="mb-2 block text-sm font-medium text-gray-700">
                 PR Number (if already provided)
               </label>
 
-              <input
+              <input id="app-jobs-new-page-pr-number-if-already-provided"
                 type="text"
                 value={prNumber}
                 onChange={(e) => setPrNumber(e.target.value)}
@@ -219,11 +219,11 @@ export default function NewJobPage() {
 
             {/* Complaint Description */}
             <div className="md:col-span-2">
-              <label className="mb-2 block text-sm font-medium text-gray-700">
+              <label htmlFor="app-jobs-new-page-complaint-description" className="mb-2 block text-sm font-medium text-gray-700">
                 Complaint Description
               </label>
 
-              <textarea
+              <textarea id="app-jobs-new-page-complaint-description"
                 value={complaintDescription}
                 onChange={(e) => setComplaintDescription(e.target.value)}
                 rows={4}

@@ -1,5 +1,7 @@
 "use client";
 
+import MobileCell from "@/components/shared/MobileCell";
+
 import { useIdentity } from "@/lib/identity";
 
 import { useEffect, useMemo, useState } from "react";
@@ -163,7 +165,7 @@ export default function CreditsPage() {
   }
 
   return (
-    <main className="min-h-screen bg-gray-50 p-6 md:p-10">
+    <main className="min-h-screen bg-gray-50 p-4 sm:p-6 md:p-10">
       <div className="mx-auto max-w-5xl space-y-6">
 
         <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
@@ -214,10 +216,10 @@ export default function CreditsPage() {
           >
             <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
               <div>
-                <label className="mb-2 block text-sm font-medium text-gray-700">
+                <label htmlFor="app-credits-page-direction" className="mb-2 block text-sm font-medium text-gray-700">
                   Direction
                 </label>
-                <select
+                <select id="app-credits-page-direction"
                   value={direction}
                   onChange={(e) =>
                     setDirection(e.target.value as "Payable" | "Receivable")
@@ -230,10 +232,10 @@ export default function CreditsPage() {
               </div>
 
               <div>
-                <label className="mb-2 block text-sm font-medium text-gray-700">
+                <label htmlFor="app-credits-page-party-name" className="mb-2 block text-sm font-medium text-gray-700">
                   Party Name
                 </label>
-                <input
+                <input id="app-credits-page-party-name"
                   type="text"
                   value={partyName}
                   onChange={(e) => setPartyName(e.target.value)}
@@ -243,10 +245,10 @@ export default function CreditsPage() {
               </div>
 
               <div>
-                <label className="mb-2 block text-sm font-medium text-gray-700">
+                <label htmlFor="app-credits-page-amount" className="mb-2 block text-sm font-medium text-gray-700">
                   Amount{currency && ` (${currency})`}
                 </label>
-                <input
+                <input id="app-credits-page-amount"
                   type="number"
                   step="0.01"
                   value={amount}
@@ -256,10 +258,10 @@ export default function CreditsPage() {
               </div>
 
               <div>
-                <label className="mb-2 block text-sm font-medium text-gray-700">
+                <label htmlFor="app-credits-page-date" className="mb-2 block text-sm font-medium text-gray-700">
                   Date
                 </label>
-                <input
+                <input id="app-credits-page-date"
                   type="date"
                   value={date}
                   onChange={(e) => setDate(e.target.value)}
@@ -268,10 +270,10 @@ export default function CreditsPage() {
               </div>
 
               <div className="md:col-span-2">
-                <label className="mb-2 block text-sm font-medium text-gray-700">
+                <label htmlFor="app-credits-page-description-optional" className="mb-2 block text-sm font-medium text-gray-700">
                   Description (optional)
                 </label>
-                <input
+                <input id="app-credits-page-description-optional"
                   type="text"
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
@@ -297,10 +299,10 @@ export default function CreditsPage() {
 
         <div className="grid grid-cols-1 gap-4 rounded-xl border border-gray-200 bg-white p-4 shadow-sm sm:grid-cols-2">
           <div>
-            <label className="mb-2 block text-sm font-medium text-gray-700">
+            <label htmlFor="app-credits-page-direction-2" className="mb-2 block text-sm font-medium text-gray-700">
               Direction
             </label>
-            <select
+            <select id="app-credits-page-direction-2"
               value={directionFilter}
               onChange={(e) => setDirectionFilter(e.target.value)}
               className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm outline-none focus:border-gray-900"
@@ -312,10 +314,10 @@ export default function CreditsPage() {
           </div>
 
           <div>
-            <label className="mb-2 block text-sm font-medium text-gray-700">
+            <label htmlFor="app-credits-page-status" className="mb-2 block text-sm font-medium text-gray-700">
               Status
             </label>
-            <select
+            <select id="app-credits-page-status"
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value)}
               className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm outline-none focus:border-gray-900"
@@ -345,39 +347,39 @@ export default function CreditsPage() {
               </p>
             </div>
           ) : (
-            <table className="w-full border-collapse text-sm">
-              <thead>
-                <tr className="border-b border-gray-200 bg-gray-50">
-                  <th className="px-4 py-3 text-left font-semibold text-gray-600">
+            <table role="table" aria-label="Credit entries" className="mobile-cards w-full border-collapse text-sm">
+              <thead role="rowgroup">
+                <tr role="row" className="border-b border-gray-200 bg-gray-50">
+                  <th role="columnheader" scope="col" className="px-4 py-3 text-left font-semibold text-gray-600">
                     Direction
                   </th>
-                  <th className="px-4 py-3 text-left font-semibold text-gray-600">
+                  <th role="columnheader" scope="col" className="px-4 py-3 text-left font-semibold text-gray-600">
                     Party
                   </th>
-                  <th className="px-4 py-3 text-left font-semibold text-gray-600">
+                  <th role="columnheader" scope="col" className="px-4 py-3 text-left font-semibold text-gray-600">
                     Date
                   </th>
-                  <th className="px-4 py-3 text-left font-semibold text-gray-600">
+                  <th role="columnheader" scope="col" className="px-4 py-3 text-left font-semibold text-gray-600">
                     Description
                   </th>
-                  <th className="px-4 py-3 text-right font-semibold text-gray-600">
+                  <th role="columnheader" scope="col" className="px-4 py-3 text-right font-semibold text-gray-600">
                     Amount
                   </th>
-                  <th className="px-4 py-3 text-left font-semibold text-gray-600">
+                  <th role="columnheader" scope="col" className="px-4 py-3 text-left font-semibold text-gray-600">
                     Status
                   </th>
-                  <th className="px-4 py-3 text-right font-semibold text-gray-600">
+                  <th role="columnheader" scope="col" className="px-4 py-3 text-right font-semibold text-gray-600">
                     Action
                   </th>
                 </tr>
               </thead>
-              <tbody>
+              <tbody role="rowgroup">
                 {filteredCredits.map((credit) => (
-                  <tr
+                  <tr role="row"
                     key={credit.id}
                     className="border-b border-gray-100 last:border-b-0 hover:bg-gray-50"
                   >
-                    <td className="px-4 py-4">
+                    <MobileCell label="Direction" className="px-4 py-4">
                       <span
                         className={`inline-flex rounded-full px-2.5 py-1 text-xs font-medium ${
                           credit.direction === "Payable"
@@ -387,20 +389,20 @@ export default function CreditsPage() {
                       >
                         {credit.direction}
                       </span>
-                    </td>
-                    <td className="px-4 py-4 font-medium text-gray-900">
+                    </MobileCell>
+                    <MobileCell label="Party" className="px-4 py-4 font-medium text-gray-900">
                       {credit.party_name}
-                    </td>
-                    <td className="px-4 py-4 text-gray-600">
+                    </MobileCell>
+                    <MobileCell label="Date" className="px-4 py-4 text-gray-600">
                       {formatDate(credit.date)}
-                    </td>
-                    <td className="px-4 py-4 text-gray-600">
+                    </MobileCell>
+                    <MobileCell label="Description" className="px-4 py-4 text-gray-600">
                       {credit.description || "—"}
-                    </td>
-                    <td className="px-4 py-4 text-right font-medium text-gray-900">
+                    </MobileCell>
+                    <MobileCell label="Amount" className="px-4 py-4 text-right font-medium text-gray-900">
                       {moneyPrefix}{money(credit.amount)}
-                    </td>
-                    <td className="px-4 py-4">
+                    </MobileCell>
+                    <MobileCell label="Status" className="px-4 py-4">
                       <span
                         className={`inline-flex rounded-full px-2.5 py-1 text-xs font-medium ${
                           credit.status === "Open"
@@ -410,8 +412,8 @@ export default function CreditsPage() {
                       >
                         {credit.status}
                       </span>
-                    </td>
-                    <td className="px-4 py-4 text-right">
+                    </MobileCell>
+                    <MobileCell label="Actions" className="px-4 py-4 text-right">
                       {credit.status === "Open" && (
                         <button
                           type="button"
@@ -421,7 +423,7 @@ export default function CreditsPage() {
                           Mark Settled
                         </button>
                       )}
-                    </td>
+                    </MobileCell>
                   </tr>
                 ))}
               </tbody>

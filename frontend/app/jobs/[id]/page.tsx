@@ -181,7 +181,7 @@ export default function JobDetailPage() {
 
   if (loading) {
     return (
-      <main className="min-h-screen bg-gray-50 p-6 md:p-10">
+      <main className="min-h-screen bg-gray-50 p-4 sm:p-6 md:p-10">
         <div className="mx-auto max-w-4xl">
           <div className="rounded-2xl border border-gray-200 bg-white px-6 py-16 text-center shadow-sm">
             <p className="text-sm text-gray-500">Loading job...</p>
@@ -193,7 +193,7 @@ export default function JobDetailPage() {
 
   if (error || !job) {
     return (
-      <main className="min-h-screen bg-gray-50 p-6 md:p-10">
+      <main className="min-h-screen bg-gray-50 p-4 sm:p-6 md:p-10">
         <div className="mx-auto max-w-4xl">
           <div className="rounded-2xl border border-red-200 bg-red-50 px-6 py-8">
             <h1 className="text-lg font-semibold text-red-800">
@@ -216,7 +216,7 @@ export default function JobDetailPage() {
     );
   }
 
-  if (identity?.role === "technician") return <main className="mx-auto max-w-3xl space-y-3 p-6">
+  if (identity?.role === "technician") return <main className="mx-auto max-w-3xl space-y-3 p-4 sm:p-6">
     <Link className="underline" href="/jobs">Assigned jobs</Link>
     <h1 className="text-2xl font-semibold">{job.job_number}</h1>
     <p>{customer?.name} · {branch?.name} · {job.status}</p>
@@ -225,7 +225,7 @@ export default function JobDetailPage() {
   </main>;
 
   return (
-    <main className="min-h-screen bg-gray-50 p-6 md:p-10">
+    <main className="min-h-screen bg-gray-50 p-4 sm:p-6 md:p-10">
       <div className="mx-auto max-w-4xl space-y-6">
 
         {/* Header */}
@@ -247,7 +247,7 @@ export default function JobDetailPage() {
             </p>
           </div>
 
-          <div className="flex gap-3">
+          <div className="flex flex-wrap gap-3">
             <Link
               href={`/quotations/new?job_id=${job.id}`}
               className="inline-flex items-center justify-center rounded-lg bg-ies-blue px-4 py-2.5 text-sm font-medium text-white shadow-sm transition hover:bg-ies-blue-dark"

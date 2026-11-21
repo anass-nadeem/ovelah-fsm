@@ -46,7 +46,7 @@ def ready(url, process):
     raise RuntimeError("Test service did not become ready")
 
 
-def exercise(interactive=False):
+def exercise(interactive=False, mobile=False):
     from PIL import Image
     from playwright.sync_api import expect, sync_playwright
     from sqlalchemy.orm import Session
@@ -85,6 +85,10 @@ def exercise(interactive=False):
         playwright=stack.enter_context(sync_playwright())
         browser=playwright.chromium.launch(channel="msedge",headless=not interactive)
         stack.callback(browser.close)
+        if mobile:
+            from browser_mobile import exercise_mobile
+            exercise_mobile(browser, base, password)
+            return
         if interactive:
             context=browser.new_context()
             context.route("**/*",lambda route: route.continue_() if route.request.url.startswith(base+"/") else route.abort())
@@ -202,5 +206,8 @@ def exercise(interactive=False):
 if __name__ == "__main__":
     import argparse
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--interactive",action="store_true",help="Open Edge to explore disposable sample accounts")
-    exercise(parser.parse_args().interactive)
+    modes = parser.add_mutually_exclusive_group()
+    modes.add_argument("--interactive",action="store_true",help="Open Edge to explore disposable sample accounts")
+    modes.add_argument("--mobile",action="store_true",help="Run browser checks across phone, tablet and desktop widths")
+    options = parser.parse_args()
+    exercise(options.interactive, options.mobile)

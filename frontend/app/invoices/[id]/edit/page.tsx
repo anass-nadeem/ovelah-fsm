@@ -9,7 +9,7 @@ export default function EditInvoicePage() {
   const invoiceId = Number(params.id);
 
   return (
-    <main className="min-h-screen bg-gray-50 p-6 md:p-10">
+    <main className="min-h-screen bg-gray-50 p-4 sm:p-6 md:p-10">
       <EditInvoiceForm invoiceId={invoiceId} />
     </main>
   );

@@ -8,12 +8,14 @@
 | 2 | Implemented in the isolated Phase 2 checkout. The company isolation scenario and both read-only-source migration rehearsals passed. |
 | 3 | Automated checks passed. IES confirmed the named owner sign-in on the restored copy. Staff workflow acceptance and live invitation and recovery email verification remain open. [Phase 3 verification, demo and recovery](PHASE-3.md) |
 | 4 | Company settings, private branding assets, and document snapshots implemented on a separate branch. Migration, browser and historical PDF checks passed. [Phase 4 verification and demo](PHASE-4.md) |
-| 5 | Next development phase. Make navigation, tables and forms usable on phones and tablets. |
-| 1 | Scheduled after branding and mobile verification. |
+| 5 | Responsive navigation, card lists and forms are implemented. Edge layout and touch checks passed at six viewport widths. Physical device verification is part of final acceptance. [Phase 5 verification](PHASE-5.md) |
+| 1 | Next development phase. Prepare runtime configuration and Windows and production environments. |
 | 6 | Deployment and migration of the operating installation require explicit approval. |
 | 7 | UK configuration and market readiness follow the preceding phases. |
 
 Complete the roadmap phases before adding Google sign-in, expanded owner and employee dashboards, or additional privacy features. The roadmap includes role enforcement, data protection and the UK privacy readiness review.
+
+IES will review the combined changes at the end. Automated phase checks continue during development, and any cutover to the operating installation still requires approval.
 
 The following text preserves the requested roadmap and its acceptance criteria.
 

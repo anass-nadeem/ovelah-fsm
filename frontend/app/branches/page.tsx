@@ -1,5 +1,7 @@
 "use client";
 
+import MobileCell from "@/components/shared/MobileCell";
+
 import { useEffect, useState } from "react";
 
 type Branch = {
@@ -154,7 +156,7 @@ export default function BranchesPage() {
   }
 
   return (
-    <main className="min-h-screen bg-gray-50 p-6 md:p-10">
+    <main className="min-h-screen bg-gray-50 p-4 sm:p-6 md:p-10">
       <div className="mx-auto max-w-5xl space-y-6">
 
         <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
@@ -186,11 +188,11 @@ export default function BranchesPage() {
           >
             <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
               <div>
-                <label className="mb-2 block text-sm font-medium text-gray-700">
+                <label htmlFor="app-branches-page-customer" className="mb-2 block text-sm font-medium text-gray-700">
                   Customer
                 </label>
 
-                <select
+                <select id="app-branches-page-customer"
                   value={customerId}
                   onChange={(e) => setCustomerId(e.target.value)}
                   className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm outline-none focus:border-gray-900"
@@ -207,11 +209,11 @@ export default function BranchesPage() {
               </div>
 
               <div>
-                <label className="mb-2 block text-sm font-medium text-gray-700">
+                <label htmlFor="app-branches-page-branch-name" className="mb-2 block text-sm font-medium text-gray-700">
                   Branch Name
                 </label>
 
-                <input
+                <input id="app-branches-page-branch-name"
                   type="text"
                   value={name}
                   onChange={(e) => setName(e.target.value)}
@@ -221,11 +223,11 @@ export default function BranchesPage() {
               </div>
 
               <div>
-                <label className="mb-2 block text-sm font-medium text-gray-700">
+                <label htmlFor="app-branches-page-address-optional" className="mb-2 block text-sm font-medium text-gray-700">
                   Address (optional)
                 </label>
 
-                <input
+                <input id="app-branches-page-address-optional"
                   type="text"
                   value={address}
                   onChange={(e) => setAddress(e.target.value)}
@@ -234,11 +236,11 @@ export default function BranchesPage() {
               </div>
 
               <div>
-                <label className="mb-2 block text-sm font-medium text-gray-700">
+                <label htmlFor="app-branches-page-site-id-optional" className="mb-2 block text-sm font-medium text-gray-700">
                   Site ID (optional)
                 </label>
 
-                <input
+                <input id="app-branches-page-site-id-optional"
                   type="text"
                   value={siteId}
                   onChange={(e) => setSiteId(e.target.value)}
@@ -282,45 +284,45 @@ export default function BranchesPage() {
               </p>
             </div>
           ) : (
-            <table className="w-full border-collapse text-sm">
-              <thead>
-                <tr className="border-b border-gray-200 bg-gray-50">
-                  <th className="px-4 py-3 text-left font-semibold text-gray-600">
+            <table role="table" aria-label="Branches" className="mobile-cards w-full border-collapse text-sm">
+              <thead role="rowgroup">
+                <tr role="row" className="border-b border-gray-200 bg-gray-50">
+                  <th role="columnheader" scope="col" className="px-4 py-3 text-left font-semibold text-gray-600">
                     Branch
                   </th>
-                  <th className="px-4 py-3 text-left font-semibold text-gray-600">
+                  <th role="columnheader" scope="col" className="px-4 py-3 text-left font-semibold text-gray-600">
                     Customer
                   </th>
-                  <th className="px-4 py-3 text-left font-semibold text-gray-600">
+                  <th role="columnheader" scope="col" className="px-4 py-3 text-left font-semibold text-gray-600">
                     Address
                   </th>
-                  <th className="px-4 py-3 text-left font-semibold text-gray-600">
+                  <th role="columnheader" scope="col" className="px-4 py-3 text-left font-semibold text-gray-600">
                     Site ID
                   </th>
-                  <th className="px-4 py-3 text-right font-semibold text-gray-600">
+                  <th role="columnheader" scope="col" className="px-4 py-3 text-right font-semibold text-gray-600">
                     Action
                   </th>
                 </tr>
               </thead>
-              <tbody>
+              <tbody role="rowgroup">
                 {branches.map((branch) => (
-                  <tr
+                  <tr role="row"
                     key={branch.id}
                     className="border-b border-gray-100 last:border-b-0 hover:bg-gray-50"
                   >
-                    <td className="px-4 py-4 font-medium text-gray-900">
+                    <MobileCell label="Branch" className="px-4 py-4 font-medium text-gray-900">
                       {branch.name}
-                    </td>
-                    <td className="px-4 py-4 text-gray-600">
+                    </MobileCell>
+                    <MobileCell label="Customer" className="px-4 py-4 text-gray-600">
                       {customerName(branch.customer_id)}
-                    </td>
-                    <td className="px-4 py-4 text-gray-600">
+                    </MobileCell>
+                    <MobileCell label="Address" className="px-4 py-4 text-gray-600">
                       {branch.address || "—"}
-                    </td>
-                    <td className="px-4 py-4 text-gray-600">
+                    </MobileCell>
+                    <MobileCell label="Site ID" className="px-4 py-4 text-gray-600">
                       {branch.site_id || "—"}
-                    </td>
-                    <td className="px-4 py-4 text-right">
+                    </MobileCell>
+                    <MobileCell label="Actions" className="px-4 py-4 text-right">
                       <button
                         type="button"
                         disabled={deletingId === branch.id}
@@ -331,7 +333,7 @@ export default function BranchesPage() {
                           ? "Deleting..."
                           : "Delete"}
                       </button>
-                    </td>
+                    </MobileCell>
                   </tr>
                 ))}
               </tbody>

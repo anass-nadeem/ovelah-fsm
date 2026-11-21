@@ -95,7 +95,7 @@ export default function SettingsPage() {
   const options = settings.document_settings ?? {};
 
   return (
-    <main className="mx-auto max-w-4xl space-y-6 p-6 md:p-10">
+    <main className="mx-auto max-w-4xl space-y-6 p-4 sm:p-6 md:p-10">
       <h1 className="text-3xl font-semibold">Company settings</h1>
       <p className="text-sm text-gray-600">Document settings apply to new quotations. Invoices inherit the settings saved with their quotation.</p>
       <p role="status" aria-live="polite" className="min-h-5 text-sm">{message}</p>

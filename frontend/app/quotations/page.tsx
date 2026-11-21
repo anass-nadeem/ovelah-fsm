@@ -1,5 +1,7 @@
 "use client";
 
+import MobileCell from "@/components/shared/MobileCell";
+
 import { documentDate, documentMoney, type DocumentDisplay } from "@/lib/documentDisplay";
 import { useIdentity } from "@/lib/identity";
 
@@ -125,7 +127,7 @@ function QuotationsPageContent() {
   }
 
   return (
-    <main className="min-h-screen bg-gray-50 p-6 md:p-10">
+    <main className="min-h-screen bg-gray-50 p-4 sm:p-6 md:p-10">
       <div className="mx-auto max-w-7xl space-y-6">
 
         {/* Header */}
@@ -157,11 +159,11 @@ function QuotationsPageContent() {
           <div className="grid grid-cols-1 gap-4 md:grid-cols-[1fr_200px]">
 
             <div>
-              <label className="mb-2 block text-sm font-medium text-gray-700">
+              <label htmlFor="app-quotations-page-search" className="mb-2 block text-sm font-medium text-gray-700">
                 Search
               </label>
 
-              <input
+              <input id="app-quotations-page-search"
                 type="text"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
@@ -171,11 +173,11 @@ function QuotationsPageContent() {
             </div>
 
             <div>
-              <label className="mb-2 block text-sm font-medium text-gray-700">
+              <label htmlFor="app-quotations-page-status" className="mb-2 block text-sm font-medium text-gray-700">
                 Status
               </label>
 
-              <select
+              <select id="app-quotations-page-status"
                 value={statusFilter}
                 onChange={(e) =>
                   setStatusFilter(e.target.value)
@@ -232,87 +234,87 @@ function QuotationsPageContent() {
             </div>
           ) : (
             <div className="overflow-x-auto">
-              <table className="w-full min-w-[1000px] border-collapse text-sm">
+              <table role="table" aria-label="Quotations" className="mobile-cards w-full min-w-[1000px] border-collapse text-sm">
 
-                <thead>
-                  <tr className="border-b border-gray-200 bg-gray-50">
+                <thead role="rowgroup">
+                  <tr role="row" className="border-b border-gray-200 bg-gray-50">
 
-                    <th className="px-4 py-3 text-left font-semibold text-gray-600">
+                    <th role="columnheader" scope="col" className="px-4 py-3 text-left font-semibold text-gray-600">
                       Reference
                     </th>
 
-                    <th className="px-4 py-3 text-left font-semibold text-gray-600">
+                    <th role="columnheader" scope="col" className="px-4 py-3 text-left font-semibold text-gray-600">
                       Date
                     </th>
 
-                    <th className="px-4 py-3 text-left font-semibold text-gray-600">
+                    <th role="columnheader" scope="col" className="px-4 py-3 text-left font-semibold text-gray-600">
                       Customer
                     </th>
 
-                    <th className="px-4 py-3 text-left font-semibold text-gray-600">
+                    <th role="columnheader" scope="col" className="px-4 py-3 text-left font-semibold text-gray-600">
                       Branch
                     </th>
 
-                    <th className="px-4 py-3 text-left font-semibold text-gray-600">
+                    <th role="columnheader" scope="col" className="px-4 py-3 text-left font-semibold text-gray-600">
                       PR Number
                     </th>
 
-                    <th className="px-4 py-3 text-right font-semibold text-gray-600">
+                    <th role="columnheader" scope="col" className="px-4 py-3 text-right font-semibold text-gray-600">
                       Amount
                     </th>
 
-                    <th className="px-4 py-3 text-left font-semibold text-gray-600">
+                    <th role="columnheader" scope="col" className="px-4 py-3 text-left font-semibold text-gray-600">
                       Status
                     </th>
 
-                    <th className="px-4 py-3 text-right font-semibold text-gray-600">
+                    <th role="columnheader" scope="col" className="px-4 py-3 text-right font-semibold text-gray-600">
                       Action
                     </th>
 
                   </tr>
                 </thead>
 
-                <tbody>
+                <tbody role="rowgroup">
                   {filteredQuotations.map((quotation) => (
-                    <tr
+                    <tr role="row"
                       key={quotation.id}
                       className="border-b border-gray-100 last:border-b-0 hover:bg-gray-50"
                     >
 
-                      <td className="px-4 py-4">
+                      <MobileCell label="Reference" className="px-4 py-4">
                         <Link
                           href={`/quotations/${quotation.id}`}
                           className="font-medium text-gray-900 hover:underline"
                         >
                           {quotation.reference_number}
                         </Link>
-                      </td>
+                      </MobileCell>
 
-                      <td className="px-4 py-4 text-gray-600">
+                      <MobileCell label="Date" className="px-4 py-4 text-gray-600">
                         {documentDate(quotation.date, quotation)}
-                      </td>
+                      </MobileCell>
 
-                      <td className="px-4 py-4 font-medium text-gray-800">
+                      <MobileCell label="Customer" className="px-4 py-4 font-medium text-gray-800">
                         {quotation.customer_name}
-                      </td>
+                      </MobileCell>
 
-                      <td className="px-4 py-4 text-gray-600">
+                      <MobileCell label="Branch" className="px-4 py-4 text-gray-600">
                         {quotation.branch_name}
-                      </td>
+                      </MobileCell>
 
-                      <td className="px-4 py-4 text-gray-600">
+                      <MobileCell label="PR Number" className="px-4 py-4 text-gray-600">
                         {quotation.pr_number || "—"}
-                      </td>
+                      </MobileCell>
 
-                      <td className="px-4 py-4 text-right font-medium text-gray-900">
+                      <MobileCell label="Amount" className="px-4 py-4 text-right font-medium text-gray-900">
                         {quotation.currency || quotation.locale ? documentMoney(quotation.total_amount, quotation, isIES ? "Rs. " : "") : (isIES ? "Rs. " : "") + formatAmount(quotation.total_amount)}
-                      </td>
+                      </MobileCell>
 
-                      <td className="px-4 py-4">
+                      <MobileCell label="Status" className="px-4 py-4">
                         <QuotationStatusBadge status={quotation.status} />
-                      </td>
+                      </MobileCell>
 
-                      <td className="px-4 py-4 text-right">
+                      <MobileCell label="Actions" className="px-4 py-4 text-right">
                         <div className="flex justify-end gap-2">
                           <button
                             type="button"
@@ -331,7 +333,7 @@ function QuotationsPageContent() {
                             View
                           </Link>
                         </div>
-                      </td>
+                      </MobileCell>
 
                     </tr>
                   ))}

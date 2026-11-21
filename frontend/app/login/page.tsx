@@ -53,7 +53,7 @@ export default function LoginPage() {
   }
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-gray-50 p-6">
+    <main className="flex min-h-screen items-center justify-center bg-gray-50 p-4 sm:p-6">
       <div className="w-full max-w-sm">
         <div className="mb-8 text-center">
           <h1 className="text-2xl font-semibold tracking-tight text-gray-900">
@@ -69,11 +69,11 @@ export default function LoginPage() {
           onSubmit={handleSubmit}
           className="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm"
         >
-          <label className="mb-1.5 block text-xs font-medium uppercase tracking-wide text-gray-400">
+          <label htmlFor="app-login-page-password" className="mb-1.5 block text-xs font-medium uppercase tracking-wide text-gray-400">
             Password
           </label>
 
-          <input
+          <input id="app-login-page-password"
             type="password"
             value={password}
             onChange={(e) => setPassword(e.target.value)}

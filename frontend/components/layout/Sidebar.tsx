@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname, useRouter } from "next/navigation";
@@ -200,7 +200,7 @@ function CompanyMark({ logo, small = false }: { logo: string | null; small?: boo
   );
 }
 
-function SidebarContent({ logo }: { logo: string | null }) {
+function SidebarContent({ logo, onNavigate }: { logo: string | null; onNavigate?: () => void }) {
   const router = useRouter();
   const identity = useIdentity();
   const pathname = usePathname();
@@ -209,7 +209,7 @@ function SidebarContent({ logo }: { logo: string | null }) {
     <div className="flex h-full flex-col bg-ies-navy-950">
 
       {/* Brand */}
-      <div className="px-5 pt-6 pb-5">
+      <div className="shrink-0 px-5 pt-6 pb-5">
         <CompanyMark logo={logo} />
 
         {/* Signature accent rule - echoes the blue/red divider on
@@ -223,8 +223,8 @@ function SidebarContent({ logo }: { logo: string | null }) {
       </div>
 
       {/* Nav */}
-      <nav className="flex-1 space-y-0.5 px-3">
-        {identity?.permissions.includes("users.read") && <Link className="block px-3 py-2 text-white" href="/users">Staff accounts</Link>}
+      <nav aria-label="Main navigation" className="min-h-0 flex-1 space-y-0.5 overflow-y-auto overscroll-contain px-3">
+        {identity?.permissions.includes("users.read") && <Link onClick={onNavigate} className="flex min-h-11 items-center px-3 py-2 text-white lg:min-h-0" href="/users">Staff accounts</Link>}
         {NAV_ITEMS.filter(item => identity && canOpen(identity,item.href)).map((item) => {
           const active = isActive(pathname, item.href);
           const Icon = item.icon;
@@ -233,7 +233,9 @@ function SidebarContent({ logo }: { logo: string | null }) {
             <Link
               key={item.href}
               href={item.href}
-              className={`group relative flex items-center gap-3 rounded-lg px-3 py-2.5 text-[13.5px] font-medium transition-colors ${
+              onClick={onNavigate}
+              aria-current={active ? "page" : undefined}
+              className={`group relative flex min-h-11 items-center gap-3 rounded-lg px-3 py-2.5 text-[13.5px] font-medium transition-colors lg:min-h-0 ${
                 active
                   ? "bg-ies-navy-700 text-white"
                   : "text-white/60 hover:bg-ies-navy-800 hover:text-white/90"
@@ -257,7 +259,7 @@ function SidebarContent({ logo }: { logo: string | null }) {
       </nav>
 
       {/* Footer */}
-      <div className="border-t border-white/10 px-5 py-4">
+      <div className="shrink-0 border-t border-white/10 px-5 py-3 lg:py-4">
         <p className="text-[11px] text-white/35">
           {identity?.full_name || "Company login"} · {identity?.company_code}
         </p>
@@ -273,9 +275,10 @@ function SidebarContent({ logo }: { logo: string | null }) {
               if (!response.ok && response.status !== 401) { window.alert("Sign out failed. Please retry."); return; }
             }
             clearToken();
+            onNavigate?.();
             router.replace("/login");
           }}
-          className="mt-3 text-[11px] font-medium text-white/50 hover:text-white/80"
+          className="mt-1 min-h-11 px-2 text-sm font-medium text-white/70 hover:text-white lg:mt-3 lg:min-h-0 lg:px-0 lg:text-[11px]"
         >
           Log Out
         </button>
@@ -288,6 +291,7 @@ function SidebarContent({ logo }: { logo: string | null }) {
 export default function Sidebar() {
   const pathname = usePathname();
   const identity = useIdentity();
+  const menu = useRef<HTMLDialogElement>(null);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [logo, setLogo] = useState<string | null>(null);
   useEffect(() => {
@@ -309,6 +313,15 @@ export default function Sidebar() {
   }, [identity]);
   const visibleLogo = identity?.brand_logo ? logo : null;
 
+  useEffect(() => {
+    const desktop = window.matchMedia("(min-width: 64rem)");
+    function closeAtDesktop() {
+      if (desktop.matches && menu.current?.open) menu.current.close();
+    }
+    desktop.addEventListener("change", closeAtDesktop);
+    return () => desktop.removeEventListener("change", closeAtDesktop);
+  }, []);
+
   if (pathname === "/login" || pathname === "/account") {
     return null;
   }
@@ -316,14 +329,19 @@ export default function Sidebar() {
   return (
     <>
       {/* Mobile top bar */}
-      <div className="flex items-center justify-between border-b border-gray-200 bg-ies-navy-950 px-4 py-3 lg:hidden">
+      <div className="sticky top-0 z-20 flex items-center justify-between border-b border-gray-200 bg-ies-navy-950 px-4 py-2 lg:hidden">
         <CompanyMark logo={visibleLogo} small />
 
         <button
           type="button"
-          onClick={() => setMobileOpen((open) => !open)}
-          aria-label="Toggle navigation"
-          className="rounded-md p-1.5 text-white/70 hover:bg-white/10 hover:text-white"
+          onClick={() => {
+            menu.current?.showModal();
+            setMobileOpen(true);
+          }}
+          aria-label="Open navigation"
+          aria-expanded={mobileOpen}
+          aria-controls="mobile-navigation"
+          className="grid size-11 shrink-0 place-items-center rounded-md text-white/80 hover:bg-white/10 hover:text-white"
         >
           <svg viewBox="0 0 20 20" fill="none" className="h-5 w-5">
             <path
@@ -336,13 +354,22 @@ export default function Sidebar() {
         </button>
       </div>
 
-      {mobileOpen && (
-        <div className="lg:hidden">
-          <div className="h-[calc(100vh-53px)] w-full">
-            <SidebarContent logo={visibleLogo} />
-          </div>
+      <dialog
+        id="mobile-navigation"
+        ref={menu}
+        data-mobile-navigation
+        aria-label="Navigation"
+        onClose={() => setMobileOpen(false)}
+        className="fixed inset-y-0 left-0 m-0 h-dvh max-h-none w-[min(21rem,calc(100vw-2.75rem))] max-w-none bg-ies-navy-950 text-white backdrop:bg-black/55 open:flex open:flex-col"
+      >
+        <div className="flex shrink-0 justify-end border-b border-white/10 p-1">
+          <button type="button" aria-label="Close navigation" onClick={() => menu.current?.close()}
+            className="grid size-11 place-items-center rounded-md text-xl hover:bg-white/10">×</button>
         </div>
-      )}
+        <div className="min-h-0 flex-1">
+          <SidebarContent logo={visibleLogo} onNavigate={() => menu.current?.close()} />
+        </div>
+      </dialog>
 
       {/* Desktop sidebar */}
       <aside className="hidden w-60 shrink-0 lg:block">

@@ -1,5 +1,7 @@
 "use client";
 
+import MobileCell from "@/components/shared/MobileCell";
+
 import { useEffect, useRef, useState } from "react";
 
 export type QuotationRow = {
@@ -130,7 +132,7 @@ export default function QuotationItemsTable({
 
   return (
     <div className="space-y-4">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 className="text-lg font-semibold text-gray-900">
             {title}
@@ -151,38 +153,38 @@ export default function QuotationItemsTable({
       </div>
 
       <div className="overflow-x-auto rounded-xl border border-gray-200">
-        <table className="w-full min-w-[900px] border-collapse text-sm">
-          <thead>
-            <tr className="border-b border-gray-200 bg-gray-50">
-              <th className="w-14 px-3 py-3 text-left font-semibold text-gray-600">
+        <table role="table" aria-label="Editable line items" className="mobile-cards mobile-item-editor w-full min-w-[900px] border-collapse text-sm">
+          <thead role="rowgroup">
+            <tr role="row" className="border-b border-gray-200 bg-gray-50">
+              <th role="columnheader" scope="col" className="w-14 px-3 py-3 text-left font-semibold text-gray-600">
                 Sr.
               </th>
 
-              <th className="min-w-[280px] px-3 py-3 text-left font-semibold text-gray-600">
+              <th role="columnheader" scope="col" className="min-w-[280px] px-3 py-3 text-left font-semibold text-gray-600">
                 Description
               </th>
 
-              <th className="w-24 px-3 py-3 text-left font-semibold text-gray-600">
+              <th role="columnheader" scope="col" className="w-24 px-3 py-3 text-left font-semibold text-gray-600">
                 Qty
               </th>
 
-              <th className="w-28 px-3 py-3 text-left font-semibold text-gray-600">
+              <th role="columnheader" scope="col" className="w-28 px-3 py-3 text-left font-semibold text-gray-600">
                 UOM
               </th>
 
-              <th className="w-36 px-3 py-3 text-left font-semibold text-gray-600">
+              <th role="columnheader" scope="col" className="w-36 px-3 py-3 text-left font-semibold text-gray-600">
                 Unit Rate
               </th>
 
-              <th className="w-36 px-3 py-3 text-right font-semibold text-gray-600">
+              <th role="columnheader" scope="col" className="w-36 px-3 py-3 text-right font-semibold text-gray-600">
                 Amount
               </th>
 
-              <th className="w-16 px-3 py-3"></th>
+              <th role="columnheader" scope="col" aria-label="Actions" className="w-16 px-3 py-3"></th>
             </tr>
           </thead>
 
-          <tbody>
+          <tbody role="rowgroup">
             {rows.map((row, index) => (
               <QuotationItemRow
                 key={row.id}
@@ -198,8 +200,8 @@ export default function QuotationItemsTable({
             ))}
 
             {rows.length === 0 && (
-              <tr>
-                <td
+              <tr role="row">
+                <td role="cell"
                   colSpan={7}
                   className="px-6 py-12 text-center text-sm text-gray-500"
                 >
@@ -215,7 +217,7 @@ export default function QuotationItemsTable({
         </table>
       </div>
 
-      <p className="text-xs text-gray-400">
+      <p className="hidden text-xs text-gray-400 xl:block">
         You can select and copy table rows normally using your
         mouse and keyboard.
       </p>
@@ -262,9 +264,11 @@ function QuotationItemRow({
   // Where the dropdown should sit on screen. Recalculated whenever
   // it opens, and kept in sync on scroll/resize while it's open.
   const [dropdownStyle, setDropdownStyle] = useState<{
-    top: number;
+    top?: number;
+    bottom?: number;
     left: number;
     width: number;
+    maxHeight: number;
   } | null>(null);
 
   const containerRef =
@@ -275,11 +279,18 @@ function QuotationItemRow({
       containerRef.current?.getBoundingClientRect();
 
     if (!rect) return;
+    const visual = window.visualViewport;
+    const viewportTop = visual?.offsetTop ?? 0;
+    const viewportBottom = viewportTop + (visual?.height ?? window.innerHeight);
+    const below = viewportBottom - rect.bottom - 8;
+    const above = rect.top - viewportTop - 8;
+    const opensUp = below < 180 && above > below;
 
     setDropdownStyle({
-      top: rect.bottom + 4,
+      ...(opensUp ? { bottom: window.innerHeight - rect.top + 4 } : { top: rect.bottom + 4 }),
       left: rect.left,
       width: rect.width,
+      maxHeight: Math.max(0, Math.min(288, opensUp ? above : below)),
     });
   }
 
@@ -298,6 +309,9 @@ function QuotationItemRow({
       "resize",
       updateDropdownPosition
     );
+    const visual = window.visualViewport;
+    visual?.addEventListener("resize", updateDropdownPosition);
+    visual?.addEventListener("scroll", updateDropdownPosition);
 
     return () => {
       window.removeEventListener(
@@ -310,6 +324,8 @@ function QuotationItemRow({
         "resize",
         updateDropdownPosition
       );
+      visual?.removeEventListener("resize", updateDropdownPosition);
+      visual?.removeEventListener("scroll", updateDropdownPosition);
     };
   }, [isOpen]);
 
@@ -320,7 +336,7 @@ function QuotationItemRow({
   // unchanged.
   useEffect(() => {
     function handleClickOutside(
-      event: MouseEvent
+      event: PointerEvent
     ) {
       if (
         containerRef.current &&
@@ -333,13 +349,13 @@ function QuotationItemRow({
     }
 
     document.addEventListener(
-      "mousedown",
+      "pointerdown",
       handleClickOutside
     );
 
     return () => {
       document.removeEventListener(
-        "mousedown",
+        "pointerdown",
         handleClickOutside
       );
     };
@@ -390,17 +406,18 @@ function QuotationItemRow({
   }
 
   return (
-    <tr className="border-b border-gray-100 last:border-b-0">
-      <td className="px-3 py-3 align-top text-gray-500">
+    <tr role="row" className="border-b border-gray-100 last:border-b-0">
+      <MobileCell label="Sr." className="px-3 py-3 align-top text-gray-500">
         {index + 1}
-      </td>
+      </MobileCell>
 
-      <td className="px-3 py-3">
+      <MobileCell label="Description" className="px-3 py-3">
         <div
           ref={containerRef}
           className="relative"
         >
           <input
+            aria-label={`Description for line ${index + 1}`}
             value={search}
             onChange={(e) =>
               handleSearchChange(
@@ -410,30 +427,24 @@ function QuotationItemRow({
             onFocus={() => {
               setIsOpen(true);
             }}
+            onKeyDown={(event) => {
+              if (event.key === "Escape") setIsOpen(false);
+            }}
             placeholder="Search item description..."
             className="w-full rounded-md border border-gray-200 px-3 py-2 outline-none focus:border-gray-900"
           />
 
           {isOpen && dropdownStyle && (
             <div
-              style={{
-                position: "fixed",
-                top: dropdownStyle.top,
-                left: dropdownStyle.left,
-                width: dropdownStyle.width,
-                zIndex: 9999,
-              }}
-              className="max-h-72 overflow-y-auto rounded-lg border border-gray-200 bg-white shadow-lg"
+              style={dropdownStyle}
+              className="fixed z-30 overflow-y-auto overscroll-contain rounded-lg border border-gray-200 bg-white shadow-lg"
             >
               {filteredItems.length > 0 ? (
                 filteredItems.map((item) => (
                   <button
                     key={item.id}
                     type="button"
-                    onMouseDown={(e) => {
-                      e.preventDefault();
-                      handleSelect(item);
-                    }}
+                    onClick={() => handleSelect(item)}
                     className="block w-full border-b border-gray-100 px-3 py-2 text-left transition last:border-b-0 hover:bg-gray-50"
                   >
                     <div className="text-sm font-medium text-gray-900">
@@ -471,10 +482,12 @@ function QuotationItemRow({
             ? "Master item selected"
             : "Manual item"}
         </div>
-      </td>
+      </MobileCell>
 
-      <td className="px-3 py-3 align-top">
+      <MobileCell label="Qty" className="px-3 py-3 align-top">
         <input
+          aria-label={`Quantity for line ${index + 1}`}
+          inputMode="decimal"
           type="number"
           min="0"
           step="0.01"
@@ -488,10 +501,11 @@ function QuotationItemRow({
           }
           className="w-full rounded-md border border-gray-200 px-2 py-2 outline-none focus:border-gray-900"
         />
-      </td>
+      </MobileCell>
 
-      <td className="px-3 py-3 align-top">
+      <MobileCell label="UOM" className="px-3 py-3 align-top">
         <input
+          aria-label={`Unit for line ${index + 1}`}
           value={row.uom}
           onChange={(e) =>
             onUpdate(
@@ -503,10 +517,12 @@ function QuotationItemRow({
           placeholder="Ea / Job"
           className="w-full rounded-md border border-gray-200 px-2 py-2 outline-none focus:border-gray-900"
         />
-      </td>
+      </MobileCell>
 
-      <td className="px-3 py-3 align-top">
+      <MobileCell label="Unit Rate" className="px-3 py-3 align-top">
         <input
+          aria-label={`Unit rate for line ${index + 1}`}
+          inputMode="decimal"
           type="number"
           min="0"
           step="0.01"
@@ -520,13 +536,13 @@ function QuotationItemRow({
           }
           className="w-full rounded-md border border-gray-200 px-2 py-2 text-right outline-none focus:border-gray-900"
         />
-      </td>
+      </MobileCell>
 
-      <td className="px-3 py-3 text-right align-top font-medium text-gray-900">
+      <MobileCell label="Amount" className="px-3 py-3 text-right align-top font-medium text-gray-900">
         {amount(row).toLocaleString("en-PK")}
-      </td>
+      </MobileCell>
 
-      <td className="px-3 py-3 align-top">
+      <MobileCell label="Actions" className="px-3 py-3 align-top">
         <button
           type="button"
           onClick={() =>
@@ -534,10 +550,11 @@ function QuotationItemRow({
           }
           className="rounded-md px-2 py-1 text-gray-400 transition hover:bg-red-50 hover:text-red-600"
           title="Delete row"
+          aria-label={`Remove line ${index + 1}`}
         >
           ×
         </button>
-      </td>
+      </MobileCell>
     </tr>
   );
 }

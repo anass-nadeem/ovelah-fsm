@@ -1,5 +1,7 @@
 "use client";
 
+import MobileCell from "@/components/shared/MobileCell";
+
 import { useEffect, useState } from "react";
 
 type Item = {
@@ -214,7 +216,7 @@ export default function ItemsPage() {
   }
 
   return (
-    <main className="min-h-screen bg-gray-50 p-6 md:p-10">
+    <main className="min-h-screen bg-gray-50 p-4 sm:p-6 md:p-10">
       <div className="mx-auto max-w-5xl space-y-6">
 
         <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
@@ -246,11 +248,11 @@ export default function ItemsPage() {
           >
             <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
               <div className="md:col-span-2">
-                <label className="mb-2 block text-sm font-medium text-gray-700">
+                <label htmlFor="app-items-page-description" className="mb-2 block text-sm font-medium text-gray-700">
                   Description
                 </label>
 
-                <input
+                <input id="app-items-page-description"
                   type="text"
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
@@ -260,11 +262,11 @@ export default function ItemsPage() {
               </div>
 
               <div>
-                <label className="mb-2 block text-sm font-medium text-gray-700">
+                <label htmlFor="app-items-page-uom" className="mb-2 block text-sm font-medium text-gray-700">
                   UOM
                 </label>
 
-                <input
+                <input id="app-items-page-uom"
                   type="text"
                   value={uom}
                   onChange={(e) => setUom(e.target.value)}
@@ -274,11 +276,11 @@ export default function ItemsPage() {
               </div>
 
               <div>
-                <label className="mb-2 block text-sm font-medium text-gray-700">
+                <label htmlFor="app-items-page-default-rate-optional" className="mb-2 block text-sm font-medium text-gray-700">
                   Default Rate (optional)
                 </label>
 
-                <input
+                <input id="app-items-page-default-rate-optional"
                   type="number"
                   step="0.01"
                   value={defaultRate}
@@ -335,34 +337,34 @@ export default function ItemsPage() {
               </p>
             </div>
           ) : (
-            <table className="w-full border-collapse text-sm">
-              <thead>
-                <tr className="border-b border-gray-200 bg-gray-50">
-                  <th className="px-4 py-3 text-left font-semibold text-gray-600">
+            <table role="table" aria-label="Items" className="mobile-cards w-full border-collapse text-sm">
+              <thead role="rowgroup">
+                <tr role="row" className="border-b border-gray-200 bg-gray-50">
+                  <th role="columnheader" scope="col" className="px-4 py-3 text-left font-semibold text-gray-600">
                     Description
                   </th>
-                  <th className="px-4 py-3 text-left font-semibold text-gray-600">
+                  <th role="columnheader" scope="col" className="px-4 py-3 text-left font-semibold text-gray-600">
                     UOM
                   </th>
-                  <th className="px-4 py-3 text-right font-semibold text-gray-600">
+                  <th role="columnheader" scope="col" className="px-4 py-3 text-right font-semibold text-gray-600">
                     Default Rate
                   </th>
-                  <th className="px-4 py-3 text-left font-semibold text-gray-600">
+                  <th role="columnheader" scope="col" className="px-4 py-3 text-left font-semibold text-gray-600">
                     Status
                   </th>
-                  <th className="px-4 py-3 text-right font-semibold text-gray-600">
+                  <th role="columnheader" scope="col" className="px-4 py-3 text-right font-semibold text-gray-600">
                     Action
                   </th>
                 </tr>
               </thead>
-              <tbody>
+              <tbody role="rowgroup">
                 {filteredItems.map((item) =>
                   editingId === item.id ? (
-                    <tr
+                    <tr role="row"
                       key={item.id}
                       className="border-b border-gray-100 bg-gray-50 last:border-b-0"
                     >
-                      <td className="px-4 py-3">
+                      <MobileCell label="Description" className="px-4 py-3">
                         <input
                           type="text"
                           value={editDescription}
@@ -371,18 +373,18 @@ export default function ItemsPage() {
                           }
                           className="w-full rounded-lg border border-gray-300 px-2.5 py-1.5 text-sm outline-none focus:border-gray-900"
                         />
-                      </td>
+                      </MobileCell>
 
-                      <td className="px-4 py-3">
+                      <MobileCell label="UOM" className="px-4 py-3">
                         <input
                           type="text"
                           value={editUom}
                           onChange={(e) => setEditUom(e.target.value)}
                           className="w-24 rounded-lg border border-gray-300 px-2.5 py-1.5 text-sm outline-none focus:border-gray-900"
                         />
-                      </td>
+                      </MobileCell>
 
-                      <td className="px-4 py-3">
+                      <MobileCell label="Default Rate" className="px-4 py-3">
                         <input
                           type="number"
                           step="0.01"
@@ -390,9 +392,9 @@ export default function ItemsPage() {
                           onChange={(e) => setEditRate(e.target.value)}
                           className="w-32 rounded-lg border border-gray-300 px-2.5 py-1.5 text-right text-sm outline-none focus:border-gray-900"
                         />
-                      </td>
+                      </MobileCell>
 
-                      <td className="px-4 py-3">
+                      <MobileCell label="Status" className="px-4 py-3">
                         <label className="flex items-center gap-2 text-xs text-gray-600">
                           <input
                             type="checkbox"
@@ -403,9 +405,9 @@ export default function ItemsPage() {
                           />
                           Active
                         </label>
-                      </td>
+                      </MobileCell>
 
-                      <td className="px-4 py-3 text-right">
+                      <MobileCell label="Actions" className="px-4 py-3 text-right">
                         <div className="flex justify-end gap-2">
                           <button
                             type="button"
@@ -430,25 +432,25 @@ export default function ItemsPage() {
                             {editError}
                           </p>
                         )}
-                      </td>
+                      </MobileCell>
                     </tr>
                   ) : (
-                    <tr
+                    <tr role="row"
                       key={item.id}
                       className="border-b border-gray-100 last:border-b-0 hover:bg-gray-50"
                     >
-                      <td className="px-4 py-4 font-medium text-gray-900">
+                      <MobileCell label="Description" className="px-4 py-4 font-medium text-gray-900">
                         {item.description}
-                      </td>
-                      <td className="px-4 py-4 text-gray-600">
+                      </MobileCell>
+                      <MobileCell label="UOM" className="px-4 py-4 text-gray-600">
                         {item.uom}
-                      </td>
-                      <td className="px-4 py-4 text-right text-gray-700">
+                      </MobileCell>
+                      <MobileCell label="Default Rate" className="px-4 py-4 text-right text-gray-700">
                         {item.default_rate === null
                           ? "—"
                           : `Rs. ${money(item.default_rate)}`}
-                      </td>
-                      <td className="px-4 py-4">
+                      </MobileCell>
+                      <MobileCell label="Status" className="px-4 py-4">
                         {item.is_active ? (
                           <span className="inline-flex rounded-full bg-green-50 px-2.5 py-1 text-xs font-medium text-green-700">
                             Active
@@ -458,8 +460,8 @@ export default function ItemsPage() {
                             Inactive
                           </span>
                         )}
-                      </td>
-                      <td className="px-4 py-4 text-right">
+                      </MobileCell>
+                      <MobileCell label="Actions" className="px-4 py-4 text-right">
                         <div className="flex justify-end gap-2">
                           <button
                             type="button"
@@ -480,7 +482,7 @@ export default function ItemsPage() {
                               : "Delete"}
                           </button>
                         </div>
-                      </td>
+                      </MobileCell>
                     </tr>
                   )
                 )}

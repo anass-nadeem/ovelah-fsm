@@ -30,7 +30,7 @@ export default function AccountPage() {
     finally { setBusy(false); }
   }
   const input = "block w-full rounded border px-3 py-2 mt-1";
-  return <main className="mx-auto max-w-md p-8">
+  return <main className="mx-auto max-w-md p-4 sm:p-8">
     <h1 className="mb-5 text-2xl font-semibold">{mode === "login" ? "Staff sign in" : mode === "recover" ? "Request recovery code" : "Set your password"}</h1>
     <form onSubmit={submit} className="space-y-4" key={mode}>
       {mode !== "redeem" && <><label className="block">Company code<input className={input} name="company" defaultValue="IES" required /></label>

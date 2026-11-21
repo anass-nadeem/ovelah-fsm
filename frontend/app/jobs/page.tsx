@@ -1,5 +1,7 @@
 "use client";
 
+import MobileCell from "@/components/shared/MobileCell";
+
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 
@@ -124,7 +126,7 @@ export default function JobsPage() {
   }
 
   return (
-    <main className="min-h-screen bg-gray-50 p-6 md:p-10">
+    <main className="min-h-screen bg-gray-50 p-4 sm:p-6 md:p-10">
       <div className="mx-auto max-w-7xl space-y-6">
 
         {/* Header */}
@@ -153,11 +155,11 @@ export default function JobsPage() {
         <div className="rounded-xl border border-gray-200 bg-white p-4 shadow-sm">
           <div className="grid grid-cols-1 gap-4 md:grid-cols-[1fr_200px]">
             <div>
-              <label className="mb-2 block text-sm font-medium text-gray-700">
+              <label htmlFor="app-jobs-page-search" className="mb-2 block text-sm font-medium text-gray-700">
                 Search
               </label>
 
-              <input
+              <input id="app-jobs-page-search"
                 type="text"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
@@ -167,11 +169,11 @@ export default function JobsPage() {
             </div>
 
             <div>
-              <label className="mb-2 block text-sm font-medium text-gray-700">
+              <label htmlFor="app-jobs-page-status" className="mb-2 block text-sm font-medium text-gray-700">
                 Status
               </label>
 
-              <select
+              <select id="app-jobs-page-status"
                 value={statusFilter}
                 onChange={(e) => setStatusFilter(e.target.value)}
                 className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm outline-none transition focus:border-gray-900"
@@ -224,63 +226,63 @@ export default function JobsPage() {
             </div>
           ) : (
             <div className="overflow-x-auto">
-              <table className="w-full min-w-[900px] border-collapse text-sm">
-                <thead>
-                  <tr className="border-b border-gray-200 bg-gray-50">
-                    <th className="px-4 py-3 text-left font-semibold text-gray-600">
+              <table role="table" aria-label="Jobs" className="mobile-cards w-full min-w-[900px] border-collapse text-sm">
+                <thead role="rowgroup">
+                  <tr role="row" className="border-b border-gray-200 bg-gray-50">
+                    <th role="columnheader" scope="col" className="px-4 py-3 text-left font-semibold text-gray-600">
                       Job Number
                     </th>
 
-                    <th className="px-4 py-3 text-left font-semibold text-gray-600">
+                    <th role="columnheader" scope="col" className="px-4 py-3 text-left font-semibold text-gray-600">
                       Customer
                     </th>
 
-                    <th className="px-4 py-3 text-left font-semibold text-gray-600">
+                    <th role="columnheader" scope="col" className="px-4 py-3 text-left font-semibold text-gray-600">
                       Branch
                     </th>
 
-                    <th className="px-4 py-3 text-left font-semibold text-gray-600">
+                    <th role="columnheader" scope="col" className="px-4 py-3 text-left font-semibold text-gray-600">
                       Complaint Date
                     </th>
 
-                    <th className="px-4 py-3 text-left font-semibold text-gray-600">
+                    <th role="columnheader" scope="col" className="px-4 py-3 text-left font-semibold text-gray-600">
                       Status
                     </th>
 
-                    <th className="px-4 py-3 text-right font-semibold text-gray-600">
+                    <th role="columnheader" scope="col" className="px-4 py-3 text-right font-semibold text-gray-600">
                       Action
                     </th>
                   </tr>
                 </thead>
 
-                <tbody>
+                <tbody role="rowgroup">
                   {filteredJobs.map((job) => (
-                    <tr
+                    <tr role="row"
                       key={job.id}
                       className="border-b border-gray-100 last:border-b-0 hover:bg-gray-50"
                     >
-                      <td className="px-4 py-4">
+                      <MobileCell label="Job Number" className="px-4 py-4">
                         <Link
                           href={`/jobs/${job.id}`}
                           className="font-medium text-gray-900 hover:underline"
                         >
                           {job.job_number}
                         </Link>
-                      </td>
+                      </MobileCell>
 
-                      <td className="px-4 py-4 font-medium text-gray-800">
+                      <MobileCell label="Customer" className="px-4 py-4 font-medium text-gray-800">
                         {customerName(job)}
-                      </td>
+                      </MobileCell>
 
-                      <td className="px-4 py-4 text-gray-600">
+                      <MobileCell label="Branch" className="px-4 py-4 text-gray-600">
                         {branchName(job)}
-                      </td>
+                      </MobileCell>
 
-                      <td className="px-4 py-4 text-gray-600">
+                      <MobileCell label="Complaint Date" className="px-4 py-4 text-gray-600">
                         {formatDate(job.complaint_date)}
-                      </td>
+                      </MobileCell>
 
-                      <td className="px-4 py-4">
+                      <MobileCell label="Status" className="px-4 py-4">
                         <span
                           className={`inline-flex rounded-full border px-2.5 py-1 text-xs font-medium ${
                             STATUS_STYLES[job.status] ??
@@ -289,16 +291,16 @@ export default function JobsPage() {
                         >
                           {job.status}
                         </span>
-                      </td>
+                      </MobileCell>
 
-                      <td className="px-4 py-4 text-right">
+                      <MobileCell label="Actions" className="px-4 py-4 text-right">
                         <Link
                           href={`/jobs/${job.id}`}
                           className="rounded-md border border-gray-300 px-3 py-1.5 text-xs font-medium text-gray-700 hover:bg-gray-50"
                         >
                           View
                         </Link>
-                      </td>
+                      </MobileCell>
                     </tr>
                   ))}
                 </tbody>

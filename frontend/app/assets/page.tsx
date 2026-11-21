@@ -1,5 +1,7 @@
 "use client";
 
+import MobileCell from "@/components/shared/MobileCell";
+
 import { useIdentity } from "@/lib/identity";
 
 import { useEffect, useMemo, useState } from "react";
@@ -149,7 +151,7 @@ export default function AssetsPage() {
   }
 
   return (
-    <main className="min-h-screen bg-gray-50 p-6 md:p-10">
+    <main className="min-h-screen bg-gray-50 p-4 sm:p-6 md:p-10">
       <div className="mx-auto max-w-5xl space-y-6">
 
         <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
@@ -190,10 +192,10 @@ export default function AssetsPage() {
           >
             <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
               <div>
-                <label className="mb-2 block text-sm font-medium text-gray-700">
+                <label htmlFor="app-assets-page-asset-name" className="mb-2 block text-sm font-medium text-gray-700">
                   Asset Name
                 </label>
-                <input
+                <input id="app-assets-page-asset-name"
                   type="text"
                   value={name}
                   onChange={(e) => setName(e.target.value)}
@@ -203,10 +205,10 @@ export default function AssetsPage() {
               </div>
 
               <div>
-                <label className="mb-2 block text-sm font-medium text-gray-700">
+                <label htmlFor="app-assets-page-type" className="mb-2 block text-sm font-medium text-gray-700">
                   Type
                 </label>
-                <select
+                <select id="app-assets-page-type"
                   value={assetType}
                   onChange={(e) => setAssetType(e.target.value)}
                   className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm outline-none focus:border-gray-900"
@@ -220,10 +222,10 @@ export default function AssetsPage() {
               </div>
 
               <div>
-                <label className="mb-2 block text-sm font-medium text-gray-700">
+                <label htmlFor="app-assets-page-value-optional" className="mb-2 block text-sm font-medium text-gray-700">
                   Value ({currency ? currency + ", " : ""}optional)
                 </label>
-                <input
+                <input id="app-assets-page-value-optional"
                   type="number"
                   step="0.01"
                   value={value}
@@ -233,10 +235,10 @@ export default function AssetsPage() {
               </div>
 
               <div>
-                <label className="mb-2 block text-sm font-medium text-gray-700">
+                <label htmlFor="app-assets-page-purchase-date-optional" className="mb-2 block text-sm font-medium text-gray-700">
                   Purchase Date (optional)
                 </label>
-                <input
+                <input id="app-assets-page-purchase-date-optional"
                   type="date"
                   value={purchaseDate}
                   onChange={(e) => setPurchaseDate(e.target.value)}
@@ -245,10 +247,10 @@ export default function AssetsPage() {
               </div>
 
               <div className="md:col-span-2">
-                <label className="mb-2 block text-sm font-medium text-gray-700">
+                <label htmlFor="app-assets-page-notes-optional" className="mb-2 block text-sm font-medium text-gray-700">
                   Notes (optional)
                 </label>
-                <input
+                <input id="app-assets-page-notes-optional"
                   type="text"
                   value={notes}
                   onChange={(e) => setNotes(e.target.value)}
@@ -272,10 +274,10 @@ export default function AssetsPage() {
         )}
 
         <div className="rounded-xl border border-gray-200 bg-white p-4 shadow-sm">
-          <label className="mb-2 block text-sm font-medium text-gray-700">
+          <label htmlFor="app-assets-page-filter-by-type" className="mb-2 block text-sm font-medium text-gray-700">
             Filter by Type
           </label>
-          <select
+          <select id="app-assets-page-filter-by-type"
             value={typeFilter}
             onChange={(e) => setTypeFilter(e.target.value)}
             className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm outline-none focus:border-gray-900 md:w-64"
@@ -307,52 +309,52 @@ export default function AssetsPage() {
               </p>
             </div>
           ) : (
-            <table className="w-full border-collapse text-sm">
-              <thead>
-                <tr className="border-b border-gray-200 bg-gray-50">
-                  <th className="px-4 py-3 text-left font-semibold text-gray-600">
+            <table role="table" aria-label="Assets" className="mobile-cards w-full border-collapse text-sm">
+              <thead role="rowgroup">
+                <tr role="row" className="border-b border-gray-200 bg-gray-50">
+                  <th role="columnheader" scope="col" className="px-4 py-3 text-left font-semibold text-gray-600">
                     Name
                   </th>
-                  <th className="px-4 py-3 text-left font-semibold text-gray-600">
+                  <th role="columnheader" scope="col" className="px-4 py-3 text-left font-semibold text-gray-600">
                     Type
                   </th>
-                  <th className="px-4 py-3 text-left font-semibold text-gray-600">
+                  <th role="columnheader" scope="col" className="px-4 py-3 text-left font-semibold text-gray-600">
                     Purchase Date
                   </th>
-                  <th className="px-4 py-3 text-right font-semibold text-gray-600">
+                  <th role="columnheader" scope="col" className="px-4 py-3 text-right font-semibold text-gray-600">
                     Value
                   </th>
-                  <th className="px-4 py-3 text-right font-semibold text-gray-600">
+                  <th role="columnheader" scope="col" className="px-4 py-3 text-right font-semibold text-gray-600">
                     Action
                   </th>
                 </tr>
               </thead>
-              <tbody>
+              <tbody role="rowgroup">
                 {filteredAssets.map((asset) => (
-                  <tr
+                  <tr role="row"
                     key={asset.id}
                     className="border-b border-gray-100 last:border-b-0 hover:bg-gray-50"
                   >
-                    <td className="px-4 py-4 font-medium text-gray-900">
+                    <MobileCell label="Name" className="px-4 py-4 font-medium text-gray-900">
                       {asset.name}
                       {asset.notes && (
                         <p className="text-xs font-normal text-gray-500">
                           {asset.notes}
                         </p>
                       )}
-                    </td>
-                    <td className="px-4 py-4">
+                    </MobileCell>
+                    <MobileCell label="Type" className="px-4 py-4">
                       <span className="inline-flex rounded-full bg-gray-100 px-2.5 py-1 text-xs font-medium text-gray-700">
                         {asset.asset_type}
                       </span>
-                    </td>
-                    <td className="px-4 py-4 text-gray-600">
+                    </MobileCell>
+                    <MobileCell label="Purchase Date" className="px-4 py-4 text-gray-600">
                       {formatDate(asset.purchase_date)}
-                    </td>
-                    <td className="px-4 py-4 text-right font-medium text-gray-900">
+                    </MobileCell>
+                    <MobileCell label="Value" className="px-4 py-4 text-right font-medium text-gray-900">
                       {asset.value == null ? money(asset.value) : moneyPrefix + money(asset.value)}
-                    </td>
-                    <td className="px-4 py-4 text-right">
+                    </MobileCell>
+                    <MobileCell label="Actions" className="px-4 py-4 text-right">
                       <button
                         type="button"
                         onClick={() => handleDelete(asset.id)}
@@ -360,7 +362,7 @@ export default function AssetsPage() {
                       >
                         Delete
                       </button>
-                    </td>
+                    </MobileCell>
                   </tr>
                 ))}
               </tbody>

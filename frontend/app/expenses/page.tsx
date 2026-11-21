@@ -1,5 +1,7 @@
 "use client";
 
+import MobileCell from "@/components/shared/MobileCell";
+
 import { useIdentity } from "@/lib/identity";
 
 import { useEffect, useMemo, useState } from "react";
@@ -179,7 +181,7 @@ export default function ExpensesPage() {
   }
 
   return (
-    <main className="min-h-screen bg-gray-50 p-6 md:p-10">
+    <main className="min-h-screen bg-gray-50 p-4 sm:p-6 md:p-10">
       <div className="mx-auto max-w-5xl space-y-6">
 
         <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
@@ -246,10 +248,10 @@ export default function ExpensesPage() {
           >
             <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
               <div>
-                <label className="mb-2 block text-sm font-medium text-gray-700">
+                <label htmlFor="app-expenses-page-date" className="mb-2 block text-sm font-medium text-gray-700">
                   Date
                 </label>
-                <input
+                <input id="app-expenses-page-date"
                   type="date"
                   value={date}
                   onChange={(e) => setDate(e.target.value)}
@@ -258,10 +260,10 @@ export default function ExpensesPage() {
               </div>
 
               <div>
-                <label className="mb-2 block text-sm font-medium text-gray-700">
+                <label htmlFor="app-expenses-page-category" className="mb-2 block text-sm font-medium text-gray-700">
                   Category
                 </label>
-                <select
+                <select id="app-expenses-page-category"
                   value={category}
                   onChange={(e) => setCategory(e.target.value)}
                   className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm outline-none focus:border-gray-900"
@@ -275,10 +277,10 @@ export default function ExpensesPage() {
               </div>
 
               <div>
-                <label className="mb-2 block text-sm font-medium text-gray-700">
+                <label htmlFor="app-expenses-page-amount" className="mb-2 block text-sm font-medium text-gray-700">
                   Amount{currency && ` (${currency})`}
                 </label>
-                <input
+                <input id="app-expenses-page-amount"
                   type="number"
                   step="0.01"
                   value={amount}
@@ -288,10 +290,10 @@ export default function ExpensesPage() {
               </div>
 
               <div>
-                <label className="mb-2 block text-sm font-medium text-gray-700">
+                <label htmlFor="app-expenses-page-paid-by-optional" className="mb-2 block text-sm font-medium text-gray-700">
                   Paid By (optional)
                 </label>
-                <input
+                <input id="app-expenses-page-paid-by-optional"
                   type="text"
                   value={paidBy}
                   onChange={(e) => setPaidBy(e.target.value)}
@@ -300,10 +302,10 @@ export default function ExpensesPage() {
               </div>
 
               <div className="md:col-span-2">
-                <label className="mb-2 block text-sm font-medium text-gray-700">
+                <label htmlFor="app-expenses-page-description-optional" className="mb-2 block text-sm font-medium text-gray-700">
                   Description (optional)
                 </label>
-                <input
+                <input id="app-expenses-page-description-optional"
                   type="text"
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
@@ -328,10 +330,10 @@ export default function ExpensesPage() {
         )}
 
         <div className="rounded-xl border border-gray-200 bg-white p-4 shadow-sm">
-          <label className="mb-2 block text-sm font-medium text-gray-700">
+          <label htmlFor="app-expenses-page-filter-by-category" className="mb-2 block text-sm font-medium text-gray-700">
             Filter by Category
           </label>
-          <select
+          <select id="app-expenses-page-filter-by-category"
             value={categoryFilter}
             onChange={(e) => setCategoryFilter(e.target.value)}
             className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm outline-none focus:border-gray-900 md:w-64"
@@ -363,53 +365,53 @@ export default function ExpensesPage() {
               </p>
             </div>
           ) : (
-            <table className="w-full border-collapse text-sm">
-              <thead>
-                <tr className="border-b border-gray-200 bg-gray-50">
-                  <th className="px-4 py-3 text-left font-semibold text-gray-600">
+            <table role="table" aria-label="Expenses" className="mobile-cards w-full border-collapse text-sm">
+              <thead role="rowgroup">
+                <tr role="row" className="border-b border-gray-200 bg-gray-50">
+                  <th role="columnheader" scope="col" className="px-4 py-3 text-left font-semibold text-gray-600">
                     Date
                   </th>
-                  <th className="px-4 py-3 text-left font-semibold text-gray-600">
+                  <th role="columnheader" scope="col" className="px-4 py-3 text-left font-semibold text-gray-600">
                     Category
                   </th>
-                  <th className="px-4 py-3 text-left font-semibold text-gray-600">
+                  <th role="columnheader" scope="col" className="px-4 py-3 text-left font-semibold text-gray-600">
                     Description
                   </th>
-                  <th className="px-4 py-3 text-left font-semibold text-gray-600">
+                  <th role="columnheader" scope="col" className="px-4 py-3 text-left font-semibold text-gray-600">
                     Paid By
                   </th>
-                  <th className="px-4 py-3 text-right font-semibold text-gray-600">
+                  <th role="columnheader" scope="col" className="px-4 py-3 text-right font-semibold text-gray-600">
                     Amount
                   </th>
-                  <th className="px-4 py-3 text-right font-semibold text-gray-600">
+                  <th role="columnheader" scope="col" className="px-4 py-3 text-right font-semibold text-gray-600">
                     Action
                   </th>
                 </tr>
               </thead>
-              <tbody>
+              <tbody role="rowgroup">
                 {filteredExpenses.map((expense) => (
-                  <tr
+                  <tr role="row"
                     key={expense.id}
                     className="border-b border-gray-100 last:border-b-0 hover:bg-gray-50"
                   >
-                    <td className="px-4 py-4 text-gray-600">
+                    <MobileCell label="Date" className="px-4 py-4 text-gray-600">
                       {formatDate(expense.date)}
-                    </td>
-                    <td className="px-4 py-4">
+                    </MobileCell>
+                    <MobileCell label="Category" className="px-4 py-4">
                       <span className="inline-flex rounded-full bg-gray-100 px-2.5 py-1 text-xs font-medium text-gray-700">
                         {expense.category}
                       </span>
-                    </td>
-                    <td className="px-4 py-4 text-gray-600">
+                    </MobileCell>
+                    <MobileCell label="Description" className="px-4 py-4 text-gray-600">
                       {expense.description || "—"}
-                    </td>
-                    <td className="px-4 py-4 text-gray-600">
+                    </MobileCell>
+                    <MobileCell label="Paid By" className="px-4 py-4 text-gray-600">
                       {expense.paid_by || "—"}
-                    </td>
-                    <td className="px-4 py-4 text-right font-medium text-gray-900">
+                    </MobileCell>
+                    <MobileCell label="Amount" className="px-4 py-4 text-right font-medium text-gray-900">
                       {moneyPrefix}{money(expense.amount)}
-                    </td>
-                    <td className="px-4 py-4 text-right">
+                    </MobileCell>
+                    <MobileCell label="Actions" className="px-4 py-4 text-right">
                       <button
                         type="button"
                         onClick={() => handleDelete(expense.id)}
@@ -417,7 +419,7 @@ export default function ExpensesPage() {
                       >
                         Delete
                       </button>
-                    </td>
+                    </MobileCell>
                   </tr>
                 ))}
               </tbody>

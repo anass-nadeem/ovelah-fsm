@@ -1,5 +1,7 @@
 "use client";
 
+import MobileCell from "@/components/shared/MobileCell";
+
 import { documentDate, documentMoney, type DocumentDisplay } from "@/lib/documentDisplay";
 import { useIdentity } from "@/lib/identity";
 
@@ -36,7 +38,8 @@ export default function InvoicesPage() {
 }
 
 function InvoicesPageContent() {
-  const isIES = useIdentity()?.company_code === "IES";
+  const identity = useIdentity();
+  const isIES = identity?.company_code === "IES";
   const searchParams = useSearchParams();
 
   const [invoices, setInvoices] = useState<Invoice[]>([]);
@@ -113,7 +116,7 @@ function InvoicesPageContent() {
   }
 
   return (
-    <main className="min-h-screen bg-gray-50 p-6 md:p-10">
+    <main className="min-h-screen bg-gray-50 p-4 sm:p-6 md:p-10">
       <div className="mx-auto max-w-7xl space-y-6">
 
         {/* Header */}
@@ -131,6 +134,11 @@ function InvoicesPageContent() {
               View and manage all invoices generated from approved quotations.
             </p>
           </div>
+          {identity?.permissions.includes("invoices.write") && (
+            <Link href="/invoices/new" className="inline-flex items-center justify-center self-start rounded-lg bg-gray-900 px-4 py-2.5 text-sm font-medium text-white hover:bg-gray-800 md:self-auto">
+              Create Invoice
+            </Link>
+          )}
         </div>
 
         {/* Filters */}
@@ -138,11 +146,11 @@ function InvoicesPageContent() {
           <div className="grid grid-cols-1 gap-4 md:grid-cols-[1fr_200px]">
 
             <div>
-              <label className="mb-2 block text-sm font-medium text-gray-700">
+              <label htmlFor="app-invoices-page-search" className="mb-2 block text-sm font-medium text-gray-700">
                 Search
               </label>
 
-              <input
+              <input id="app-invoices-page-search"
                 type="text"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
@@ -152,11 +160,11 @@ function InvoicesPageContent() {
             </div>
 
             <div>
-              <label className="mb-2 block text-sm font-medium text-gray-700">
+              <label htmlFor="app-invoices-page-status" className="mb-2 block text-sm font-medium text-gray-700">
                 Status
               </label>
 
-              <select
+              <select id="app-invoices-page-status"
                 value={statusFilter}
                 onChange={(e) =>
                   setStatusFilter(e.target.value)
@@ -204,87 +212,87 @@ function InvoicesPageContent() {
             </div>
           ) : (
             <div className="overflow-x-auto">
-              <table className="w-full min-w-[1000px] border-collapse text-sm">
+              <table role="table" aria-label="Invoices" className="mobile-cards w-full min-w-[1000px] border-collapse text-sm">
 
-                <thead>
-                  <tr className="border-b border-gray-200 bg-gray-50">
+                <thead role="rowgroup">
+                  <tr role="row" className="border-b border-gray-200 bg-gray-50">
 
-                    <th className="px-4 py-3 text-left font-semibold text-gray-600">
+                    <th role="columnheader" scope="col" className="px-4 py-3 text-left font-semibold text-gray-600">
                       Invoice #
                     </th>
 
-                    <th className="px-4 py-3 text-left font-semibold text-gray-600">
+                    <th role="columnheader" scope="col" className="px-4 py-3 text-left font-semibold text-gray-600">
                       Date
                     </th>
 
-                    <th className="px-4 py-3 text-left font-semibold text-gray-600">
+                    <th role="columnheader" scope="col" className="px-4 py-3 text-left font-semibold text-gray-600">
                       Customer
                     </th>
 
-                    <th className="px-4 py-3 text-left font-semibold text-gray-600">
+                    <th role="columnheader" scope="col" className="px-4 py-3 text-left font-semibold text-gray-600">
                       Branch
                     </th>
 
-                    <th className="px-4 py-3 text-left font-semibold text-gray-600">
+                    <th role="columnheader" scope="col" className="px-4 py-3 text-left font-semibold text-gray-600">
                       PR Number
                     </th>
 
-                    <th className="px-4 py-3 text-right font-semibold text-gray-600">
+                    <th role="columnheader" scope="col" className="px-4 py-3 text-right font-semibold text-gray-600">
                       Amount
                     </th>
 
-                    <th className="px-4 py-3 text-left font-semibold text-gray-600">
+                    <th role="columnheader" scope="col" className="px-4 py-3 text-left font-semibold text-gray-600">
                       Status
                     </th>
 
-                    <th className="px-4 py-3 text-right font-semibold text-gray-600">
+                    <th role="columnheader" scope="col" className="px-4 py-3 text-right font-semibold text-gray-600">
                       Action
                     </th>
 
                   </tr>
                 </thead>
 
-                <tbody>
+                <tbody role="rowgroup">
                   {filteredInvoices.map((invoice) => (
-                    <tr
+                    <tr role="row"
                       key={invoice.id}
                       className="border-b border-gray-100 last:border-b-0 hover:bg-gray-50"
                     >
 
-                      <td className="px-4 py-4">
+                      <MobileCell label="Invoice #" className="px-4 py-4">
                         <Link
                           href={`/invoices/${invoice.id}`}
                           className="font-medium text-gray-900 hover:underline"
                         >
                           {invoice.invoice_number}
                         </Link>
-                      </td>
+                      </MobileCell>
 
-                      <td className="px-4 py-4 text-gray-600">
+                      <MobileCell label="Date" className="px-4 py-4 text-gray-600">
                         {documentDate(invoice.invoice_date, invoice)}
-                      </td>
+                      </MobileCell>
 
-                      <td className="px-4 py-4 font-medium text-gray-800">
+                      <MobileCell label="Customer" className="px-4 py-4 font-medium text-gray-800">
                         {invoice.customer_name}
-                      </td>
+                      </MobileCell>
 
-                      <td className="px-4 py-4 text-gray-600">
+                      <MobileCell label="Branch" className="px-4 py-4 text-gray-600">
                         {invoice.branch_name}
-                      </td>
+                      </MobileCell>
 
-                      <td className="px-4 py-4 text-gray-600">
+                      <MobileCell label="PR Number" className="px-4 py-4 text-gray-600">
                         {invoice.pr_number || "—"}
-                      </td>
+                      </MobileCell>
 
-                      <td className="px-4 py-4 text-right font-medium text-gray-900">
+                      <MobileCell label="Amount" className="px-4 py-4 text-right font-medium text-gray-900">
                         {invoice.currency || invoice.locale ? documentMoney(invoice.total_amount, invoice, isIES ? "Rs. " : "") : (isIES ? "Rs. " : "") + formatAmount(invoice.total_amount)}
-                      </td>
+                      </MobileCell>
 
-                      <td className="px-4 py-4">
+                      <MobileCell label="Status" className="px-4 py-4">
                         <InvoiceStatusBadge status={invoice.status} />
-                      </td>
+                      </MobileCell>
 
-                      <td className="px-4 py-4 text-right">
+                      <MobileCell label="Actions" className="px-4 py-4 text-right">
                         <div className="flex justify-end gap-2">
                           <button
                             type="button"
@@ -305,7 +313,7 @@ function InvoicesPageContent() {
                             View
                           </Link>
                         </div>
-                      </td>
+                      </MobileCell>
 
                     </tr>
                   ))}

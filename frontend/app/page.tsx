@@ -150,7 +150,7 @@ export default function HomePage() {
     jobsMissingPr.length;
 
   return (
-    <main className="min-h-screen bg-ies-canvas p-6 md:p-10">
+    <main className="min-h-screen bg-ies-canvas p-4 sm:p-6 md:p-10">
       <div className="mx-auto max-w-6xl space-y-8">
 
         {/* Header */}

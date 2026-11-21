@@ -1,5 +1,7 @@
 "use client";
 
+import MobileCell from "@/components/shared/MobileCell";
+
 import { useEffect, useState } from "react";
 
 type Customer = {
@@ -184,7 +186,7 @@ export default function CustomersPage() {
   }
 
   return (
-    <main className="min-h-screen bg-gray-50 p-6 md:p-10">
+    <main className="min-h-screen bg-gray-50 p-4 sm:p-6 md:p-10">
       <div className="mx-auto max-w-4xl space-y-6">
 
         <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
@@ -215,11 +217,11 @@ export default function CustomersPage() {
             className="space-y-4 rounded-xl border border-gray-200 bg-white p-6 shadow-sm"
           >
                         <div>
-              <label className="mb-2 block text-sm font-medium text-gray-700">
+              <label htmlFor="app-clients-page-client-name" className="mb-2 block text-sm font-medium text-gray-700">
                 Client Name
               </label>
 
-              <input
+              <input id="app-clients-page-client-name"
                 type="text"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
@@ -259,6 +261,7 @@ export default function CustomersPage() {
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search clients..."
+            aria-label="Search clients"
             className="w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm outline-none focus:border-gray-900"
           />
         </div>
@@ -286,28 +289,28 @@ export default function CustomersPage() {
               </p>
             </div>
           ) : (
-            <table className="w-full border-collapse text-sm">
-              <thead>
-                  <tr className="border-b border-gray-200 bg-gray-50">
-                  <th className="px-4 py-3 text-left font-semibold text-gray-600">
+            <table role="table" aria-label="Clients" className="mobile-cards w-full border-collapse text-sm">
+              <thead role="rowgroup">
+                  <tr role="row" className="border-b border-gray-200 bg-gray-50">
+                  <th role="columnheader" scope="col" className="px-4 py-3 text-left font-semibold text-gray-600">
                     Client Name
                   </th>
-                  <th className="px-4 py-3 text-left font-semibold text-gray-600">
+                  <th role="columnheader" scope="col" className="px-4 py-3 text-left font-semibold text-gray-600">
                     PR Number
                   </th>
-                  <th className="px-4 py-3 text-right font-semibold text-gray-600">
+                  <th role="columnheader" scope="col" className="px-4 py-3 text-right font-semibold text-gray-600">
                     Action
                   </th>
                 </tr>
               </thead>
-              <tbody>
+              <tbody role="rowgroup">
                 {filteredCustomers.map((customer) =>
                   editingId === customer.id ? (
-                    <tr
+                    <tr role="row"
                       key={customer.id}
                       className="border-b border-gray-100 bg-gray-50 last:border-b-0"
                     >
-                      <td className="px-4 py-3">
+                      <MobileCell label="Client Name" className="px-4 py-3">
                         <input
                           type="text"
                           value={editName}
@@ -320,8 +323,8 @@ export default function CustomersPage() {
                             {editError}
                           </p>
                         )}
-                      </td>
-                      <td className="px-4 py-3">
+                      </MobileCell>
+                      <MobileCell label="PR Number" className="px-4 py-3">
                         <label className="flex items-center gap-2 text-xs text-gray-600">
                           <input
                             type="checkbox"
@@ -334,8 +337,8 @@ export default function CustomersPage() {
                           />
                           Required
                         </label>
-                      </td>
-                      <td className="px-4 py-3 text-right">
+                      </MobileCell>
+                      <MobileCell label="Actions" className="px-4 py-3 text-right">
                         <div className="flex justify-end gap-2">
                           <button
                             type="button"
@@ -353,17 +356,17 @@ export default function CustomersPage() {
                             Cancel
                           </button>
                         </div>
-                      </td>
+                      </MobileCell>
                     </tr>
                   ) : (
-                    <tr
+                    <tr role="row"
                       key={customer.id}
                       className="border-b border-gray-100 last:border-b-0 hover:bg-gray-50"
                     >
-                                            <td className="px-4 py-4 font-medium text-gray-900">
+                                            <MobileCell label="Client Name" className="px-4 py-4 font-medium text-gray-900">
                         {customer.name}
-                      </td>
-                      <td className="px-4 py-4">
+                      </MobileCell>
+                      <MobileCell label="PR Number" className="px-4 py-4">
                         {customer.requires_pr_number ? (
                           <span className="inline-flex rounded-full bg-blue-50 px-2.5 py-1 text-xs font-medium text-blue-700">
                             Required
@@ -373,8 +376,8 @@ export default function CustomersPage() {
                             Not required
                           </span>
                         )}
-                      </td>
-                      <td className="px-4 py-4 text-right">
+                      </MobileCell>
+                      <MobileCell label="Actions" className="px-4 py-4 text-right">
                         <div className="flex justify-end gap-2">
                           <button
                             type="button"
@@ -395,7 +398,7 @@ export default function CustomersPage() {
                               : "Delete"}
                           </button>
                         </div>
-                      </td>
+                      </MobileCell>
                     </tr>
                   )
                 )}

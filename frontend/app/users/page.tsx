@@ -35,7 +35,7 @@ export default function Staff() {
       await reload();setMessage("Saved.");
     } catch(error) {setMessage(error instanceof Error?error.message:"Request failed.");}
   }
-  return <main className="mx-auto max-w-4xl space-y-5 p-6">
+  return <main className="mx-auto max-w-4xl space-y-5 p-4 sm:p-6">
     <h1 className="text-2xl font-semibold">Staff accounts</h1>
     <form className="flex flex-wrap items-end gap-4" onSubmit={e=>{e.preventDefault();void change("users","POST",Object.fromEntries(new FormData(e.currentTarget)));}}>
       <label>Full name<input name="full_name" required className="block rounded border p-2"/></label>

@@ -124,10 +124,10 @@ export default function QuotationHeader({
       <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
         {/* Customer */}
         <div>
-          <label className="mb-2 block text-sm font-medium text-gray-700">
+          <label htmlFor="components-quotation-QuotationHeader-customer" className="mb-2 block text-sm font-medium text-gray-700">
             Customer
           </label>
-          <select
+          <select id="components-quotation-QuotationHeader-customer"
             value={customerName}
             onChange={(e) => {
               const name = e.target.value;
@@ -152,10 +152,10 @@ export default function QuotationHeader({
 
         {/* Branch */}
         <div>
-          <label className="mb-2 block text-sm font-medium text-gray-700">
+          <label htmlFor="components-quotation-QuotationHeader-branch" className="mb-2 block text-sm font-medium text-gray-700">
             Branch
           </label>
-          <select
+          <select id="components-quotation-QuotationHeader-branch"
             value={branchName}
             onChange={(e) => {
               const name = e.target.value;
@@ -184,10 +184,10 @@ export default function QuotationHeader({
         {/* PR Number */}
         {showPrNumber && (
           <div>
-            <label className="mb-2 block text-sm font-medium text-gray-700">
+            <label htmlFor="components-quotation-QuotationHeader-pr-number" className="mb-2 block text-sm font-medium text-gray-700">
               PR Number
             </label>
-            <input
+            <input id="components-quotation-QuotationHeader-pr-number"
               value={prNumber}
               onChange={(e) => onPrNumberChange(e.target.value)}
               placeholder="Enter PR number"
@@ -198,10 +198,10 @@ export default function QuotationHeader({
 
         {/* NTN Number */}
         <div>
-          <label className="mb-2 block text-sm font-medium text-gray-700">
+          <label htmlFor="components-quotation-QuotationHeader-ntn-number" className="mb-2 block text-sm font-medium text-gray-700">
             NTN Number
           </label>
-          <input
+          <input id="components-quotation-QuotationHeader-ntn-number"
             value={ntnNumber}
             readOnly
             className="w-full cursor-not-allowed rounded-lg border border-gray-300 bg-gray-100 px-3 py-2.5 text-sm text-gray-600 outline-none"
@@ -210,10 +210,10 @@ export default function QuotationHeader({
 
         {/* Quotation Date */}
         <div>
-          <label className="mb-2 block text-sm font-medium text-gray-700">
+          <label htmlFor="components-quotation-QuotationHeader-quotation-date" className="mb-2 block text-sm font-medium text-gray-700">
             Quotation Date
           </label>
-          <input
+          <input id="components-quotation-QuotationHeader-quotation-date"
             type="date"
             value={quotationDate}
             onChange={(e) =>
@@ -225,10 +225,10 @@ export default function QuotationHeader({
 
         {/* Assigned By */}
         <div>
-          <label className="mb-2 block text-sm font-medium text-gray-700">
+          <label htmlFor="components-quotation-QuotationHeader-assigned-by" className="mb-2 block text-sm font-medium text-gray-700">
             Assigned By
           </label>
-          <select
+          <select id="components-quotation-QuotationHeader-assigned-by"
             value={assignedBy}
             onChange={(e) =>
               onAssignedByChange(e.target.value)
@@ -244,10 +244,10 @@ export default function QuotationHeader({
 
         {/* Subject */}
         <div className="md:col-span-2">
-          <label className="mb-2 block text-sm font-medium text-gray-700">
+          <label htmlFor="components-quotation-QuotationHeader-subject" className="mb-2 block text-sm font-medium text-gray-700">
             Subject
           </label>
-          <input
+          <input id="components-quotation-QuotationHeader-subject"
             value={subject}
             onChange={(e) => onSubjectChange(e.target.value)}
             placeholder="Quotation subject"
@@ -258,10 +258,10 @@ export default function QuotationHeader({
 
       {/* Description */}
       <div>
-        <label className="mb-2 block text-sm font-medium text-gray-700">
+        <label htmlFor="components-quotation-QuotationHeader-description" className="mb-2 block text-sm font-medium text-gray-700">
           Description
         </label>
-        <textarea
+        <textarea id="components-quotation-QuotationHeader-description"
           value={description}
           onChange={(e) => onDescriptionChange(e.target.value)}
           rows={3}
@@ -278,10 +278,10 @@ export default function QuotationHeader({
         <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
           {/* Payment Terms */}
           <div>
-            <label className="mb-2 block text-sm font-medium text-gray-700">
+            <label htmlFor="components-quotation-QuotationHeader-payment-terms" className="mb-2 block text-sm font-medium text-gray-700">
               Payment Terms
             </label>
-            <input
+            <input id="components-quotation-QuotationHeader-payment-terms"
               value={paymentTerms}
               onChange={(e) =>
                 onPaymentTermsChange(e.target.value)
@@ -293,10 +293,10 @@ export default function QuotationHeader({
 
           {/* Validity */}
           <div>
-            <label className="mb-2 block text-sm font-medium text-gray-700">
+            <label htmlFor="components-quotation-QuotationHeader-validity" className="mb-2 block text-sm font-medium text-gray-700">
               Validity
             </label>
-            <input
+            <input id="components-quotation-QuotationHeader-validity"
               value={validity}
               onChange={(e) =>
                 onValidityChange(e.target.value)
@@ -308,10 +308,10 @@ export default function QuotationHeader({
 
           {/* Job Completion */}
           <div>
-            <label className="mb-2 block text-sm font-medium text-gray-700">
+            <label htmlFor="components-quotation-QuotationHeader-job-completion" className="mb-2 block text-sm font-medium text-gray-700">
               Job Completion
             </label>
-            <input
+            <input id="components-quotation-QuotationHeader-job-completion"
               value={jobCompletion}
               onChange={(e) =>
                 onJobCompletionChange(e.target.value)

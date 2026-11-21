@@ -1,5 +1,7 @@
 "use client";
 
+import MobileCell from "@/components/shared/MobileCell";
+
 import { useIdentity } from "@/lib/identity";
 
 import { useEffect, useState } from "react";
@@ -59,7 +61,7 @@ export default function BalancesPage() {
   );
 
   return (
-    <main className="min-h-screen bg-gray-50 p-6 md:p-10">
+    <main className="min-h-screen bg-gray-50 p-4 sm:p-6 md:p-10">
       <div className="mx-auto max-w-5xl space-y-6">
 
         <div>
@@ -116,24 +118,24 @@ export default function BalancesPage() {
               </p>
             </div>
           ) : (
-            <table className="w-full border-collapse text-sm">
-              <thead>
-                <tr className="border-b border-gray-200 bg-gray-50">
-                  <th className="px-4 py-3 text-left font-semibold text-gray-600">
+            <table role="table" aria-label="Customer balances" className="mobile-cards w-full border-collapse text-sm">
+              <thead role="rowgroup">
+                <tr role="row" className="border-b border-gray-200 bg-gray-50">
+                  <th role="columnheader" scope="col" className="px-4 py-3 text-left font-semibold text-gray-600">
                     Customer
                   </th>
-                  <th className="px-4 py-3 text-right font-semibold text-gray-600">
+                  <th role="columnheader" scope="col" className="px-4 py-3 text-right font-semibold text-gray-600">
                     Unpaid Invoices
                   </th>
-                  <th className="px-4 py-3 text-right font-semibold text-gray-600">
+                  <th role="columnheader" scope="col" className="px-4 py-3 text-right font-semibold text-gray-600">
                     Manual Adjustments
                   </th>
-                  <th className="px-4 py-3 text-right font-semibold text-gray-600">
+                  <th role="columnheader" scope="col" className="px-4 py-3 text-right font-semibold text-gray-600">
                     Net Balance
                   </th>
                 </tr>
               </thead>
-              <tbody>
+              <tbody role="rowgroup">
                 {balances.map((b) => {
                   const net = Number(b.net_balance || 0);
                   const manualNet =
@@ -141,24 +143,24 @@ export default function BalancesPage() {
                     Number(b.manual_payable || 0);
 
                   return (
-                    <tr
+                    <tr role="row"
                       key={b.name}
                       className="border-b border-gray-100 last:border-b-0 hover:bg-gray-50"
                     >
-                      <td className="px-4 py-4 font-medium text-gray-900">
+                      <MobileCell label="Customer" className="px-4 py-4 font-medium text-gray-900">
                         {b.name}
-                      </td>
-                      <td className="px-4 py-4 text-right text-gray-600">
+                      </MobileCell>
+                      <MobileCell label="Unpaid Invoices" className="px-4 py-4 text-right text-gray-600">
                         {moneyPrefix}{money(b.unpaid_invoice_total)}
-                      </td>
-                      <td className="px-4 py-4 text-right text-gray-600">
+                      </MobileCell>
+                      <MobileCell label="Manual Adjustments" className="px-4 py-4 text-right text-gray-600">
                         {manualNet === 0
                           ? "—"
                           : `${manualNet > 0 ? "+" : "-"}${moneyPrefix}${money(
                               Math.abs(manualNet)
                             )}`}
-                      </td>
-                      <td
+                      </MobileCell>
+                      <MobileCell label="Net Balance"
                         className={`px-4 py-4 text-right font-semibold ${
                           net > 0
                             ? "text-green-600"
@@ -172,7 +174,7 @@ export default function BalancesPage() {
                           : net > 0
                           ? `Owes us ${moneyPrefix}${money(net)}`
                           : `We owe ${moneyPrefix}${money(Math.abs(net))}`}
-                      </td>
+                      </MobileCell>
                     </tr>
                   );
                 })}
