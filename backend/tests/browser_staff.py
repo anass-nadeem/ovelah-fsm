@@ -91,7 +91,9 @@ def exercise(interactive=False):
             print("Disposable sample workspace. Use the Edge window opened by this launcher.")
             print("Company code: IES. Accounts: owner@example.com, office@example.com and tech@example.com.")
             print("Temporary sample password:", password)
-            input("Press Enter here when finished to close the demo and discard its data. ")
+            print("Close this Edge tab when finished to discard the demo data.")
+            if not page.is_closed():
+                page.wait_for_event("close", timeout=0)
             return
         for email, path in [("owner@example.com","/"),("office@example.com","/"),("tech@example.com","/jobs")]:
             base = f"http://127.0.0.1:{web_port}" if email.startswith("owner") else f"http://localhost:{web_port}"

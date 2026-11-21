@@ -7,7 +7,7 @@ This checkout runs separately from the IES operating installation. Development s
 1. Double-click `Test-Staff.cmd` in this checkout. Keep the command window open. The launcher opens an isolated Edge window on a free loopback port with a fresh sample database. It prints a new demo password each time.
 2. Use company code `IES`. Sign in as `owner@example.com` and open **Staff accounts**. Try creating a sample customer, branch and job. Assign the job to **Sample Technician**.
 3. Log out and sign in as `tech@example.com` with the same demo password. Open the assigned job, enter progress and completion notes, and upload a small JPEG or PNG. Sign in as `office@example.com` to check operational access.
-4. Press Enter in the command window to finish. The demo discards its SQLite database and photos. It uses synthetic identities and blocks delivery of real email. Use the Edge window opened by the launcher throughout.
+4. Close the Edge tab to finish. The demo discards its SQLite database and photos. It uses synthetic identities and blocks delivery of real email. Use the Edge window opened by the launcher throughout.
 
 The launcher uses the local Phase 2 Python environment, the production build in this checkout, and Playwright from the local QA folder. For other workstations, install the backend requirements and Playwright in a development virtual environment, install Microsoft Edge, and run `npm ci` and `npm run build` in `frontend`. From `backend`, run `python tests/browser_staff.py --interactive`.
 
