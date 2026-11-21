@@ -43,13 +43,21 @@ function PrivateGate({children}: {children: React.ReactNode}) {
           (url.origin === window.location.origin && url.pathname.startsWith("/api/staff/")))) expired();
       return response;
     };
-    window.fetch(API_URL+"/me", {cache:"no-store"}).then(async response=>{
-      if (!active || response.status===401) return;
-      if (!response.ok) throw new Error();
-      const current: Identity = await response.json();
-      if (active) {setIdentity(current);setFailed(false);}
-    }).catch(()=>{if(active) setFailed(true);});
-    return ()=>{active=false;window.fetch=original;};
+    function refreshIdentity() {
+      window.fetch(API_URL+"/me", {cache:"no-store"}).then(async response=>{
+        if (!active || response.status===401) return;
+        if (!response.ok) throw new Error();
+        const current: Identity = await response.json();
+        if (active) {setIdentity(current);setFailed(false);}
+      }).catch(()=>{if(active) setFailed(true);});
+    }
+    refreshIdentity();
+    window.addEventListener("company-settings-saved", refreshIdentity);
+    return ()=>{
+      active=false;
+      window.removeEventListener("company-settings-saved", refreshIdentity);
+      window.fetch=original;
+    };
   },[router]);
 
   const allowed = identity && canOpen(identity,pathname);

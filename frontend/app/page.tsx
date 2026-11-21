@@ -1,5 +1,7 @@
 "use client";
 
+import { useIdentity } from "@/lib/identity";
+
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 
@@ -42,6 +44,9 @@ function money(value: number | string) {
 }
 
 export default function HomePage() {
+  const identity = useIdentity();
+  const currency = identity?.currency ?? (identity?.company_code === "IES" ? "Rs." : "");
+  const moneyPrefix = currency ? currency + " " : "";
   const [quotations, setQuotations] = useState<Quotation[]>([]);
   const [invoices, setInvoices] = useState<Invoice[]>([]);
   const [jobs, setJobs] = useState<Job[]>([]);
@@ -238,7 +243,7 @@ export default function HomePage() {
           />
           <StatTile
             label="Outstanding Amount"
-            value={loading ? "—" : `Rs. ${money(outstandingAmount)}`}
+            value={loading ? "—" : moneyPrefix + money(outstandingAmount)}
             href="/invoices"
           />
         </Section>

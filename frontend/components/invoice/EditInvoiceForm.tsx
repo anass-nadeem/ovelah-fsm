@@ -7,6 +7,8 @@ import QuotationItemsTable, {
   QuotationRow,
 } from "@/components/quotation/QuotationItemsTable";
 import QuotationSummary from "@/components/quotation/QuotationSummary";
+import type { DocumentDisplay } from "@/lib/documentDisplay";
+import { useIdentity } from "@/lib/identity";
 
 const API_URL = "http://127.0.0.1:8000";
 
@@ -20,7 +22,7 @@ type InvoiceItem = {
   amount: number | string;
 };
 
-type Invoice = {
+type Invoice = DocumentDisplay & {
   id: number;
   invoice_number: string;
   invoice_date: string;
@@ -41,6 +43,7 @@ export default function EditInvoiceForm({
   invoiceId,
 }: Props) {
   const router = useRouter();
+  const isIES = useIdentity()?.company_code === "IES";
 
   const [invoice, setInvoice] =
     useState<Invoice | null>(null);
@@ -64,7 +67,7 @@ export default function EditInvoiceForm({
     useState("");
 
   const [paymentTerms, setPaymentTerms] =
-    useState("As per KFC Policy.");
+    useState("");
 
   const [rows, setRows] =
     useState<QuotationRow[]>([]);
@@ -109,10 +112,7 @@ export default function EditInvoiceForm({
       setPrNumber(data.pr_number || "");
       setSubject(data.subject || "");
 
-      setPaymentTerms(
-        data.payment_terms ||
-          "As per KFC Policy."
-      );
+      setPaymentTerms(data.payment_terms);
 
       setRows(
         data.items.map((item) => ({
@@ -400,7 +400,7 @@ export default function EditInvoiceForm({
 
         <div className="my-8 border-t border-gray-200" />
 
-        <QuotationSummary total={total} />
+        <QuotationSummary total={total} options={invoice ?? {}} fallback={isIES ? "Rs. " : ""} />
 
         {error && (
           <div className="mt-6 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">

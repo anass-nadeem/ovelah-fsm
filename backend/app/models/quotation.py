@@ -1,15 +1,18 @@
 from datetime import date, datetime
 from decimal import Decimal
 
-from sqlalchemy import UniqueConstraint, Date, DateTime, ForeignKey, Numeric, String, Text
+from sqlalchemy import JSON, UniqueConstraint, Date, DateTime, ForeignKey, Numeric, String, Text
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.database import Base, CompanyOwned
+from app.models.document_presentation import DocumentPresentation
 
 
-class Quotation(CompanyOwned, Base):
+class Quotation(DocumentPresentation, CompanyOwned, Base):
     __tablename__ = "quotations"
     __table_args__ = (UniqueConstraint("company_id", "reference_number"),)
+
+    document_snapshot: Mapped[dict | None] = mapped_column(JSON)
 
     id: Mapped[int] = mapped_column(primary_key=True, index=True)
 

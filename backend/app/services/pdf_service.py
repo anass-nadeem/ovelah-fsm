@@ -48,6 +48,7 @@ from sqlalchemy.orm import object_session
 from app.models.company_settings import CompanySettings
 from app.models.quotation import Quotation
 from app.models.invoice import Invoice
+from app.services.brand_assets import path_for
 
 BACKEND_DIR = Path(__file__).resolve().parent.parent.parent
 APP_DIR = BACKEND_DIR / "app"
@@ -81,9 +82,14 @@ _jinja_env = Environment(
 )
 
 
-def _fmt_amount(value) -> str:
+def _fmt_amount(value, locale=None) -> str:
     value = Decimal(value or 0)
-    return f"{value:,.2f}"
+    formatted = f"{value:,.2f}"
+    if locale == "de-DE":
+        return formatted.translate(str.maketrans(",.", ".,"))
+    if locale == "fr-FR":
+        return formatted.translate(str.maketrans(",.", "\u202f,"))
+    return formatted
 
 
 def _fmt_qty(value) -> str:
@@ -93,9 +99,10 @@ def _fmt_qty(value) -> str:
     return str(value.normalize())
 
 
-def _fmt_date(value) -> str:
+def _fmt_date(value, date_format=None) -> str:
+    pattern = {"mdy": "%m/%d/%Y", "iso": "%Y-%m-%d"}.get(date_format, "%d/%m/%Y")
     try:
-        return value.strftime("%d/%m/%Y")
+        return value.strftime(pattern)
     except AttributeError:
         return str(value)
 
@@ -157,14 +164,52 @@ def _file_uri(path: Path) -> str:
 
 
 def _letterhead(document):
-    if document.company_id == 1:
-        return dict(ntn_number=NTN_NUMBER, service_manager_name=SERVICE_MANAGER_NAME,
-                    header_logo_uri=_file_uri(HEADER_LOGO_PATH), footer_bar_uri=_file_uri(FOOTER_BAR_PATH),
-                    signature_uri=_file_uri(SIGNATURE_PATH), stamp_uri=_file_uri(STAMP_PATH))
+    snapshot = document.document_snapshot
+    if snapshot is not None or document.company_id == 1:
+        snapshot = snapshot or {"ies_layout": True}
+        is_ies = document.company_id == 1
+        ies_layout = is_ies and snapshot.get("ies_layout")
+        assets = snapshot.get("assets", {})
+
+        def asset(kind, fallback=None):
+            path = path_for(document.company_id, assets.get(kind)) or (fallback if is_ies else None)
+            return _file_uri(path) if path and path.is_file() else None
+
+        return {
+            "company_name": snapshot.get("company_name"),
+            "ies_layout": ies_layout,
+            "ntn_number": snapshot.get("ntn_number") or (NTN_NUMBER if ies_layout else None),
+            "service_manager_name": snapshot.get("signatory") or (SERVICE_MANAGER_NAME if ies_layout else None),
+            "header_logo_uri": asset("letterhead", HEADER_LOGO_PATH if ies_layout and "logo" not in assets else None),
+            "company_logo_uri": asset("logo"),
+            "footer_bar_uri": _file_uri(FOOTER_BAR_PATH) if ies_layout and FOOTER_BAR_PATH.is_file() else None,
+            "signature_uri": asset("signature", SIGNATURE_PATH if ies_layout else None),
+            "stamp_uri": asset("stamp", STAMP_PATH if ies_layout else None),
+            "address": None if ies_layout else snapshot.get("address"),
+            "email": None if ies_layout else snapshot.get("email"),
+            "phone": None if ies_layout else snapshot.get("phone"),
+            "primary_colour": snapshot.get("primary_colour"),
+            "secondary_colour": snapshot.get("secondary_colour"),
+        }
     db = object_session(document)
     settings = db.scalar(select(CompanySettings).where(CompanySettings.company_id == document.company_id))
     return dict(company_name=settings.company_name if settings else db.info["company_code"],
                 ntn_number=settings.ntn_number if settings else None)
+
+
+def _totals(document):
+    snapshot = document.document_snapshot or {}
+    locale = document.locale
+
+    def money(value):
+        amount = _fmt_amount(value, locale)
+        return f"{document.currency} {amount}" if document.currency else amount
+
+    net = snapshot.get("net_amount")
+    return dict(total_amount_display=money(document.total_amount),
+                net_amount_display=money(net) if net is not None else None,
+                tax_amount_display=money(snapshot["tax_amount"]) if net is not None else None,
+                tax_description=f"{snapshot.get('tax_label', 'Tax')} ({snapshot.get('tax_rate', '0')}%)")
 
 
 def _render_quotation_html(quotation: Quotation) -> str:
@@ -176,8 +221,8 @@ def _render_quotation_html(quotation: Quotation) -> str:
             "description": item.description,
             "qty_display": _fmt_qty(item.qty),
             "uom": item.uom,
-            "unit_rate_display": _fmt_amount(item.unit_rate),
-            "amount_display": _fmt_amount(item.amount),
+            "unit_rate_display": _fmt_amount(item.unit_rate, quotation.locale),
+            "amount_display": _fmt_amount(item.amount, quotation.locale),
         }
         for item in quotation.items
     ]
@@ -197,7 +242,7 @@ def _render_quotation_html(quotation: Quotation) -> str:
         document_title="Quotation",
         document_number_label="Reference Number",
         document_number=quotation.reference_number,
-        document_date=_fmt_date(quotation.date),
+        document_date=_fmt_date(quotation.date, quotation.date_format),
         customer_name=quotation.customer_name,
         branch_name=quotation.branch_name,
         assigned_by=quotation.assigned_by,
@@ -205,7 +250,7 @@ def _render_quotation_html(quotation: Quotation) -> str:
         show_pr_number=show_pr_number,
         subject=quotation.subject,
         items=items,
-        total_amount_display=_fmt_amount(quotation.total_amount),
+        **_totals(quotation),
         payment_terms=quotation.payment_terms,
         validity=quotation.validity,
         job_completion=quotation.job_completion,
@@ -221,8 +266,8 @@ def _render_invoice_html(invoice: Invoice) -> str:
             "description": item.description,
             "qty_display": _fmt_qty(item.qty),
             "uom": item.uom,
-            "unit_rate_display": _fmt_amount(item.unit_rate),
-            "amount_display": _fmt_amount(item.amount),
+            "unit_rate_display": _fmt_amount(item.unit_rate, invoice.locale),
+            "amount_display": _fmt_amount(item.amount, invoice.locale),
         }
         for item in invoice.items
     ]
@@ -238,7 +283,7 @@ def _render_invoice_html(invoice: Invoice) -> str:
         document_title="Invoice",
         document_number_label="Invoice Number",
         document_number=invoice.invoice_number,
-        document_date=_fmt_date(invoice.invoice_date),
+        document_date=_fmt_date(invoice.invoice_date, invoice.date_format),
         customer_name=invoice.customer_name,
         branch_name=invoice.branch_name,
         assigned_by=invoice.assigned_by,
@@ -246,7 +291,7 @@ def _render_invoice_html(invoice: Invoice) -> str:
         show_pr_number=show_pr_number,
         subject=invoice.subject,
         items=items,
-        total_amount_display=_fmt_amount(invoice.total_amount),
+        **_totals(invoice),
         payment_terms=invoice.payment_terms,
         validity=None,
         job_completion=None,
@@ -276,7 +321,7 @@ def _render_receiving_html(invoice: Invoice) -> str:
 
     return template.render(
         **_letterhead(invoice),
-        document_date=_fmt_date(date.today()),
+        document_date=_fmt_date(date.today(), invoice.date_format),
         branch_name=invoice.branch_name,
         pr_number=invoice.pr_number,
         items=items,

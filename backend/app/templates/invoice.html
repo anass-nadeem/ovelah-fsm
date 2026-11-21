@@ -188,11 +188,19 @@
         display: block;
         width: 182mm;
     }
+
+    {% if primary_colour %}.doc-title { color: {{ primary_colour }}; }{% endif %}
+    {% if secondary_colour %}.items th, .subject-bar, .terms-bar { background: {{ secondary_colour }}; }{% endif %}
 </style>
 </head>
 <body>
 
-    {% if header_logo_uri %}<img class="header-logo" src="{{ header_logo_uri }}">{% else %}<h2>{{ company_name }}</h2>{% endif %}
+    {% if header_logo_uri %}<img class="header-logo" src="{{ header_logo_uri }}"{% if not ies_layout %} alt=""{% endif %}>
+    {% else %}
+        {% if company_logo_uri %}<img style="max-width: 60mm; max-height: 25mm" src="{{ company_logo_uri }}" alt="">{% endif %}
+        <h2>{{ company_name }}</h2>
+    {% endif %}
+    {% if address or phone or email %}<div>{{ [address, phone, email] | select | join(" · ") }}</div>{% endif %}
 
     {% if ntn_number %}<div class="ntn-line">NTN Number&nbsp;&nbsp;&nbsp;&nbsp;: {{ ntn_number }}</div>{% endif %}
 
@@ -239,6 +247,10 @@
                 <td class="amount">{{ item.amount_display }}</td>
             </tr>
             {% endfor %}
+            {% if net_amount_display %}
+            <tr><td colspan="5">Net amount</td><td class="amount">{{ net_amount_display }}</td></tr>
+            <tr><td colspan="5">{{ tax_description }}</td><td class="amount">{{ tax_amount_display }}</td></tr>
+            {% endif %}
             <tr class="total-row">
                 <td class="total-label" colspan="5">Total Amount</td>
                 <td class="amount">{{ total_amount_display }}</td>
@@ -250,11 +262,11 @@
 
     <div class="terms-row"><span class="label">Payment Terms</span>: {{ payment_terms }}</div>
 
-    {% if signature_uri %}<div class="signature-block">
-        <div class="sm-label">Service-Manager</div>
-        <div class="sm-label">{{ service_manager_name }}</div>
-        <img class="signature-img" src="{{ signature_uri }}">
-        <img class="stamp-img" src="{{ stamp_uri }}">
+    {% if signature_uri or stamp_uri or service_manager_name %}<div class="signature-block">
+        {% if ies_layout %}<div class="sm-label">Service-Manager</div>{% endif %}
+        {% if service_manager_name %}<div class="sm-label">{{ service_manager_name }}</div>{% endif %}
+        {% if signature_uri %}<img class="signature-img" src="{{ signature_uri }}"{% if not ies_layout %} alt=""{% endif %}>{% endif %}
+        {% if stamp_uri %}<img class="stamp-img" src="{{ stamp_uri }}"{% if not ies_layout %} alt=""{% endif %}>{% endif %}
     </div>{% endif %}
 
     <div class="footer">

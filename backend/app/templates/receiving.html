@@ -123,11 +123,19 @@
         display: block;
         width: 182mm;
     }
+
+    {% if primary_colour %}.doc-title { color: {{ primary_colour }}; }{% endif %}
+    {% if secondary_colour %}.items th, .subject-bar, .terms-bar { background: {{ secondary_colour }}; }{% endif %}
 </style>
 </head>
 <body>
 
-    {% if header_logo_uri %}<img class="header-logo" src="{{ header_logo_uri }}">{% else %}<h2>{{ company_name }}</h2>{% endif %}
+    {% if header_logo_uri %}<img class="header-logo" src="{{ header_logo_uri }}"{% if not ies_layout %} alt=""{% endif %}>
+    {% else %}
+        {% if company_logo_uri %}<img style="max-width: 60mm; max-height: 25mm" src="{{ company_logo_uri }}" alt="">{% endif %}
+        <h2>{{ company_name }}</h2>
+    {% endif %}
+    {% if address or phone or email %}<div>{{ [address, phone, email] | select | join(" · ") }}</div>{% endif %}
 
     <div class="date-line">Date :&nbsp; <span class="value">{{ document_date }}</span></div>
 

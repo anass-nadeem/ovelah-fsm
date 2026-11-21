@@ -1,13 +1,27 @@
-from fastapi import APIRouter, Depends
-from sqlalchemy import select
+from typing import Literal
+
+from fastapi import APIRouter, Depends, HTTPException, Request
+from fastapi.responses import FileResponse
+from sqlalchemy import select, text
 from sqlalchemy.orm import Session
+from starlette.concurrency import run_in_threadpool
 
 from app.database import get_db
 from app.models.company_settings import CompanySettings
+from app.models.asset import Asset
+from app.models.credit import Credit
+from app.models.expense import Expense
+from app.models.item import Item
+from app.models.invoice import Invoice
+from app.models.quotation import Quotation
 from app.schemas.settings import (
     CompanySettingsResponse,
     CompanySettingsUpdate,
+    DocumentSettings,
 )
+from app.permissions import check
+from app.services import brand_assets
+from app.services.document_settings import CONTACT_FIELDS, company_settings
 
 
 router = APIRouter(
@@ -17,7 +31,7 @@ router = APIRouter(
 
 
 def get_or_create_settings(db: Session) -> CompanySettings:
-    settings = db.scalar(select(CompanySettings))
+    settings = company_settings(db)
 
     if settings is None and db.info["company_id"] == 1:
         settings = CompanySettings(
@@ -32,15 +46,21 @@ def get_or_create_settings(db: Session) -> CompanySettings:
         )
 
     elif settings is None:
-        settings = CompanySettings(company_name=db.info["company_code"])
+        settings = CompanySettings(company_name=db.info["company_name"])
     else:
         return settings
 
     db.add(settings)
-    db.commit()
-    db.refresh(settings)
-
+    db.flush()
     return settings
+
+
+def settings_response(settings):
+    data = {field: getattr(settings, field) for field in CONTACT_FIELDS}
+    return CompanySettingsResponse(
+        **data, id=settings.id, document_settings=settings.document_settings,
+        brand_assets=sorted(settings.brand_assets or {}),
+    )
 
 
 @router.get(
@@ -50,7 +70,12 @@ def get_or_create_settings(db: Session) -> CompanySettings:
 def get_settings(
     db: Session = Depends(get_db),
 ):
-    return get_or_create_settings(db)
+    settings = company_settings(db)
+    if settings is None:
+        db.execute(text("BEGIN IMMEDIATE"))
+        settings = get_or_create_settings(db)
+        db.commit()
+    return settings_response(settings)
 
 
 @router.put(
@@ -61,14 +86,80 @@ def update_settings(
     settings_data: CompanySettingsUpdate,
     db: Session = Depends(get_db),
 ):
+    db.execute(text("BEGIN IMMEDIATE"))
     settings = get_or_create_settings(db)
+    update_data = settings_data.model_dump(mode="json", exclude_unset=True)
+    if "document_settings" in update_data:
+        submitted = update_data.pop("document_settings") or {}
+        updated = DocumentSettings.model_validate({**(settings.document_settings or {}), **submitted})
+        # Balances and reports aggregate amounts in the workspace's one ledger currency.
+        legacy_currency = "PKR" if db.info["company_id"] == 1 else None
+        existing = (settings.document_settings or {}).get("currency") or legacy_currency
+        if updated.tax_mode != "none" and not (updated.currency or legacy_currency):
+            raise HTTPException(422, "Set a document currency before enabling tax.")
+        if (updated.currency or legacy_currency) != existing and any(
+            db.scalar(select(model.id).limit(1)) is not None
+            for model in (Quotation, Invoice, Credit, Expense, Asset, Item)
+        ):
+            raise HTTPException(409, "Currency is fixed once the company has priced or financial records.")
+        settings.document_settings = updated.model_dump(mode="json", exclude_none=True)
 
-    update_data = settings_data.model_dump(exclude_unset=True)
-
+    if any(getattr(settings, field) != value for field, value in update_data.items()):
+        settings.custom_branding = True
     for field, value in update_data.items():
         setattr(settings, field, value)
 
     db.commit()
-    db.refresh(settings)
+    return settings_response(settings)
 
-    return settings
+
+AssetKind = Literal["logo", "letterhead", "stamp", "signature"]
+
+
+@router.get("/branding/{kind}")
+def view_asset(kind: AssetKind, db: Session = Depends(get_db)):
+    if kind in {"stamp", "signature"}:
+        check(db.info["role"], "settings.write")
+    settings = company_settings(db)
+    key = (settings.brand_assets or {}).get(kind) if settings else None
+    path = brand_assets.path_for(db.info["company_id"], key)
+    if not path:
+        raise HTTPException(404, "Branding image is unavailable.")
+    return FileResponse(path, media_type="image/png", headers={
+        "Cache-Control": "private, no-store", "X-Content-Type-Options": "nosniff",
+    })
+
+
+def replace_asset(db, kind, image):
+    db.execute(text("BEGIN IMMEDIATE"))
+    settings = get_or_create_settings(db)
+    key, path = brand_assets.save(db.info["company_id"], image)
+    try:
+        settings.brand_assets = {**(settings.brand_assets or {}), kind: key}
+        db.commit()
+    except Exception:
+        path.unlink(missing_ok=True)
+        raise
+    return settings_response(settings)
+
+
+@router.put("/branding/{kind}", response_model=CompanySettingsResponse)
+async def upload_asset(kind: AssetKind, request: Request, db: Session = Depends(get_db)):
+    if request.headers.get("content-type") not in {"image/png", "image/jpeg"}:
+        raise HTTPException(415, "Use a PNG or JPEG image.")
+    payload = bytearray()
+    async for chunk in request.stream():
+        if len(payload) + len(chunk) > 4 * 1024 * 1024:
+            raise HTTPException(413, "Branding images must be at most 4 MiB.")
+        payload.extend(chunk)
+    return await run_in_threadpool(replace_asset, db, kind, bytes(payload))
+
+
+@router.delete("/branding/{kind}", response_model=CompanySettingsResponse)
+def remove_asset(kind: AssetKind, db: Session = Depends(get_db)):
+    db.execute(text("BEGIN IMMEDIATE"))
+    settings = get_or_create_settings(db)
+    settings.brand_assets = {name: key for name, key in (settings.brand_assets or {}).items() if name != kind}
+    # Historical documents may still reference the previous image.
+    db.commit()
+    return settings_response(settings)

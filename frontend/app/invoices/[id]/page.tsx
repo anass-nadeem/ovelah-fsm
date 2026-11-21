@@ -1,5 +1,8 @@
 "use client";
 
+import { documentDate, documentMoney, type DocumentDisplay } from "@/lib/documentDisplay";
+import { useIdentity } from "@/lib/identity";
+
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
@@ -19,7 +22,7 @@ type InvoiceItem = {
   amount: number | string;
 };
 
-type Invoice = {
+type Invoice = DocumentDisplay & {
   id: number;
   quotation_id: number;
   invoice_number: string;
@@ -38,6 +41,7 @@ type Invoice = {
 const API_URL = "http://127.0.0.1:8000";
 
 export default function InvoiceDetailPage() {
+  const isIES = useIdentity()?.company_code === "IES";
   const params = useParams();
   const router = useRouter();
 
@@ -83,19 +87,9 @@ export default function InvoiceDetailPage() {
     return () => controller.abort();
   }, [invoiceId]);
 
-  function formatDate(date: string) {
-    const parts = date.split("-");
-
-    if (parts.length !== 3) {
-      return date;
-    }
-
-    return `${parts[2]}/${parts[1]}/${parts[0]}`;
-  }
-
   function formatNumber(value: number | string) {
     return Number(value || 0).toLocaleString(
-      "en-PK",
+      invoice?.locale || "en-PK",
       {
         minimumFractionDigits: 2,
         maximumFractionDigits: 2,
@@ -279,7 +273,7 @@ export default function InvoiceDetailPage() {
 
             <Info
               label="Invoice Date"
-              value={formatDate(invoice.invoice_date)}
+              value={documentDate(invoice.invoice_date, invoice)}
             />
 
             <Info
@@ -410,13 +404,20 @@ export default function InvoiceDetailPage() {
             <div className="flex justify-end">
               <div className="w-full max-w-sm">
 
+                {invoice.tax_amount != null && invoice.net_amount != null && (
+                  <dl className="mb-2 text-sm text-gray-600">
+                    <div className="flex justify-between"><dt>Net amount</dt><dd>{documentMoney(invoice.net_amount, invoice)}</dd></div>
+                    <div className="flex justify-between"><dt>{invoice.tax_label || "Tax"}</dt><dd>{documentMoney(invoice.tax_amount, invoice)}</dd></div>
+                  </dl>
+                )}
+
                 <div className="flex items-center justify-between">
                   <span className="text-sm font-medium text-gray-600">
                     Grand Total
                   </span>
 
                   <span className="text-xl font-semibold text-gray-900">
-                    Rs. {formatNumber(invoice.total_amount)}
+                    {documentMoney(invoice.total_amount, invoice, isIES ? "Rs. " : "")}
                   </span>
                 </div>
 

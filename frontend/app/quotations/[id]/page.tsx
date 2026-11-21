@@ -1,5 +1,8 @@
 "use client";
 
+import { documentDate, documentMoney, type DocumentDisplay } from "@/lib/documentDisplay";
+import { useIdentity } from "@/lib/identity";
+
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
@@ -28,7 +31,7 @@ type QuotationRevision = {
   created_at: string;
 };
 
-type Quotation = {
+type Quotation = DocumentDisplay & {
   id: number;
   job_id: number | null;
   reference_number: string;
@@ -51,6 +54,7 @@ type Quotation = {
 const API_URL = "http://127.0.0.1:8000";
 
 export default function QuotationDetailPage() {
+  const isIES = useIdentity()?.company_code === "IES";
   const params = useParams();
   const router = useRouter();
 
@@ -113,19 +117,9 @@ export default function QuotationDetailPage() {
     return () => controller.abort();
   }, [quotationId]);
 
-  function formatDate(date: string) {
-    const parts = date.split("-");
-
-    if (parts.length !== 3) {
-      return date;
-    }
-
-    return `${parts[2]}/${parts[1]}/${parts[0]}`;
-  }
-
   function formatNumber(value: number | string) {
     return Number(value || 0).toLocaleString(
-      "en-PK",
+      quotation?.locale || "en-PK",
       {
         minimumFractionDigits: 2,
         maximumFractionDigits: 2,
@@ -309,7 +303,7 @@ export default function QuotationDetailPage() {
 
             <Info
               label="Quotation Date"
-              value={formatDate(quotation.date)}
+              value={documentDate(quotation.date, quotation)}
             />
 
             <Info
@@ -464,13 +458,20 @@ export default function QuotationDetailPage() {
             <div className="flex justify-end">
               <div className="w-full max-w-sm">
 
+                {quotation.tax_amount != null && quotation.net_amount != null && (
+                  <dl className="mb-2 text-sm text-gray-600">
+                    <div className="flex justify-between"><dt>Net amount</dt><dd>{documentMoney(quotation.net_amount, quotation)}</dd></div>
+                    <div className="flex justify-between"><dt>{quotation.tax_label || "Tax"}</dt><dd>{documentMoney(quotation.tax_amount, quotation)}</dd></div>
+                  </dl>
+                )}
+
                 <div className="flex items-center justify-between">
                   <span className="text-sm font-medium text-gray-600">
                     Grand Total
                   </span>
 
                   <span className="text-xl font-semibold text-gray-900">
-                    Rs. {formatNumber(quotation.total_amount)}
+                    {documentMoney(quotation.total_amount, quotation, isIES ? "Rs. " : "")}
                   </span>
                 </div>
 

@@ -1,5 +1,8 @@
 "use client";
 
+import { documentDate, documentMoney, type DocumentDisplay } from "@/lib/documentDisplay";
+import { useIdentity } from "@/lib/identity";
+
 import { Suspense, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
@@ -7,7 +10,7 @@ import { useSearchParams } from "next/navigation";
 import QuotationStatusBadge from "@/components/quotation/QuotationStatusBadge";
 import { openFile } from "@/lib/downloadFile";
 
-type Quotation = {
+type Quotation = DocumentDisplay & {
   id: number;
   reference_number: string;
   date: string;
@@ -36,6 +39,7 @@ export default function QuotationsPage() {
 }
 
 function QuotationsPageContent() {
+  const isIES = useIdentity()?.company_code === "IES";
   const searchParams = useSearchParams();
 
   const [quotations, setQuotations] = useState<Quotation[]>([]);
@@ -112,16 +116,6 @@ function QuotationsPageContent() {
     "Rejected",
     "Invoiced",
   ];
-
-  function formatDate(date: string) {
-    const parts = date.split("-");
-
-    if (parts.length !== 3) {
-      return date;
-    }
-
-    return `${parts[2]}/${parts[1]}/${parts[0]}`;
-  }
 
   function formatAmount(amount: number | string) {
     return Number(amount || 0).toLocaleString("en-PK", {
@@ -295,7 +289,7 @@ function QuotationsPageContent() {
                       </td>
 
                       <td className="px-4 py-4 text-gray-600">
-                        {formatDate(quotation.date)}
+                        {documentDate(quotation.date, quotation)}
                       </td>
 
                       <td className="px-4 py-4 font-medium text-gray-800">
@@ -311,7 +305,7 @@ function QuotationsPageContent() {
                       </td>
 
                       <td className="px-4 py-4 text-right font-medium text-gray-900">
-                        Rs. {formatAmount(quotation.total_amount)}
+                        {quotation.currency || quotation.locale ? documentMoney(quotation.total_amount, quotation, isIES ? "Rs. " : "") : (isIES ? "Rs. " : "") + formatAmount(quotation.total_amount)}
                       </td>
 
                       <td className="px-4 py-4">

@@ -8,10 +8,13 @@ import QuotationItemsTable, {
   QuotationRow,
 } from "./QuotationItemsTable";
 import QuotationSummary from "./QuotationSummary";
+import { useIdentity } from "@/lib/identity";
+import type { DocumentDisplay } from "@/lib/documentDisplay";
 
 const API_URL = "http://127.0.0.1:8000";
 
 export default function QuotationForm() {
+  const isIES = useIdentity()?.company_code === "IES";
   const router = useRouter();
   const searchParams = useSearchParams();
   const jobIdParam = searchParams.get("job_id");
@@ -38,7 +41,7 @@ export default function QuotationForm() {
     useState<number | null>(null);
 
   const [assignedBy, setAssignedBy] =
-    useState("Mainte Department");
+    useState(isIES ? "Mainte Department" : "");
 
   const [prNumber, setPrNumber] =
     useState("");
@@ -53,13 +56,16 @@ export default function QuotationForm() {
     useState("");
 
   const [paymentTerms, setPaymentTerms] =
-    useState("As per KFC Policy.");
+    useState(isIES ? "As per KFC Policy." : "");
 
   const [validity, setValidity] =
-    useState("15 Days.");
+    useState(isIES ? "15 Days." : "");
 
   const [jobCompletion, setJobCompletion] =
-    useState("within 2-3 working days.");
+    useState(isIES ? "within 2-3 working days." : "");
+
+  const [options, setOptions] = useState<DocumentDisplay>({});
+  const [settingsReady, setSettingsReady] = useState(false);
 
   const [rows, setRows] =
     useState<QuotationRow[]>([]);
@@ -73,11 +79,21 @@ export default function QuotationForm() {
   useEffect(() => {
     let active = true;
     fetch(`${API_URL}/settings/`)
-      .then((response) => response.ok ? response.json() : null)
-      .then((settings) => {
-        if (active && settings?.ntn_number) setNtnNumber((value) => value || settings.ntn_number);
+      .then((response) => {
+        if (!response.ok) throw new Error("Could not load the quotation defaults. Refresh to retry.");
+        return response.json();
       })
-      .catch(() => {});
+      .then((settings) => {
+        if (!active) return;
+        const defaults = settings.document_settings || {};
+        if (settings.ntn_number) setNtnNumber((value) => value || settings.ntn_number);
+        if (defaults.quote_payment_terms != null) setPaymentTerms(defaults.quote_payment_terms);
+        if (defaults.quote_validity != null) setValidity(defaults.quote_validity);
+        if (defaults.job_completion != null) setJobCompletion(defaults.job_completion);
+        setOptions(defaults);
+        setSettingsReady(true);
+      })
+      .catch((error: Error) => { if (active) setMessage(error.message); });
     return () => { active = false; };
   }, []);
 
@@ -141,6 +157,10 @@ export default function QuotationForm() {
 
   async function saveQuotation() {
     setMessage("");
+    if (!settingsReady) {
+      setMessage("Quotation defaults are unavailable. Refresh to retry.");
+      return;
+    }
 
     if (!customerName) {
       setMessage("Please select a customer.");
@@ -387,6 +407,8 @@ export default function QuotationForm() {
         {/* Summary */}
         <QuotationSummary
           total={total}
+          options={options}
+          fallback={isIES ? "Rs. " : ""}
         />
 
         {/* Message */}

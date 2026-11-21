@@ -6,6 +6,7 @@ from email.message import EmailMessage
 from typing import Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Request, Response
+from fastapi.responses import FileResponse
 from pydantic import BaseModel, ConfigDict, EmailStr, Field, StringConstraints
 from typing_extensions import Annotated
 from sqlalchemy import delete, select, text, update
@@ -17,7 +18,9 @@ from app.auth import require_auth
 from app.database import get_db
 from app.models import Job
 from app.models.company import Company
+from app.models.company_settings import CompanySettings
 from app.permissions import PERMISSIONS
+from app.services.brand_assets import path_for
 
 router = APIRouter()
 Role = Literal["owner","office","technician"]
@@ -98,10 +101,30 @@ def staff_login(body: Login, request: Request, response: Response):
 
 @router.get("/me")
 def me(response: Response, identity=Depends(require_auth)):
+    with Session(database.engine) as db:
+        settings = db.scalar(select(CompanySettings).where(CompanySettings.company_id == identity.id))
+        options = (settings.document_settings or {}) if settings else {}
+        name = settings.company_name if settings else identity.company_name or identity.code
+        logo_key = (settings.brand_assets or {}).get("logo") if settings else None
     response.headers["Cache-Control"] = "no-store"
     return dict(user_id=identity.user_id, full_name=identity.full_name, email=identity.email, role=identity.role,
-                company_id=identity.id,company_code=identity.code,company_name=identity.company_name or identity.code,
-                active=True,permissions=sorted(PERMISSIONS[identity.role]))
+                company_id=identity.id,company_code=identity.code,company_name=name,
+                active=True,permissions=sorted(PERMISSIONS[identity.role]),
+                brand_logo=bool(logo_key), primary_colour=options.get("primary_colour"),
+                secondary_colour=options.get("secondary_colour"), currency=options.get("currency"))
+
+
+@router.get("/branding/logo")
+def company_logo(identity=Depends(require_auth)):
+    with Session(database.engine) as db:
+        settings = db.scalar(select(CompanySettings).where(CompanySettings.company_id == identity.id))
+        key = (settings.brand_assets or {}).get("logo") if settings else None
+    path = path_for(identity.id, key)
+    if not path:
+        raise HTTPException(404, "Company logo is unavailable.")
+    return FileResponse(path, media_type="image/png", headers={
+        "Cache-Control": "private, no-store", "X-Content-Type-Options": "nosniff",
+    })
 
 
 @router.post("/auth/staff/logout",status_code=204)

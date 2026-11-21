@@ -1,5 +1,7 @@
 "use client";
 
+import { useIdentity } from "@/lib/identity";
+
 import { useEffect, useState } from "react";
 
 type Balance = {
@@ -20,6 +22,9 @@ function money(value: number | string) {
 }
 
 export default function BalancesPage() {
+  const identity = useIdentity();
+  const currency = identity?.currency ?? (identity?.company_code === "IES" ? "Rs." : "");
+  const moneyPrefix = currency ? currency + " " : "";
   const [balances, setBalances] = useState<Balance[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -76,7 +81,7 @@ export default function BalancesPage() {
               Owed To Us (Total)
             </p>
             <p className="mt-1 text-2xl font-semibold text-green-600">
-              Rs. {money(totalOwedToUs)}
+              {moneyPrefix}{money(totalOwedToUs)}
             </p>
           </div>
           <div className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
@@ -84,7 +89,7 @@ export default function BalancesPage() {
               We Owe (Total)
             </p>
             <p className="mt-1 text-2xl font-semibold text-red-600">
-              Rs. {money(totalWeOwe)}
+              {moneyPrefix}{money(totalWeOwe)}
             </p>
           </div>
         </div>
@@ -144,12 +149,12 @@ export default function BalancesPage() {
                         {b.name}
                       </td>
                       <td className="px-4 py-4 text-right text-gray-600">
-                        Rs. {money(b.unpaid_invoice_total)}
+                        {moneyPrefix}{money(b.unpaid_invoice_total)}
                       </td>
                       <td className="px-4 py-4 text-right text-gray-600">
                         {manualNet === 0
                           ? "—"
-                          : `${manualNet > 0 ? "+" : "-"}Rs. ${money(
+                          : `${manualNet > 0 ? "+" : "-"}${moneyPrefix}${money(
                               Math.abs(manualNet)
                             )}`}
                       </td>
@@ -165,8 +170,8 @@ export default function BalancesPage() {
                         {net === 0
                           ? "Settled"
                           : net > 0
-                          ? `Owes us Rs. ${money(net)}`
-                          : `We owe Rs. ${money(Math.abs(net))}`}
+                          ? `Owes us ${moneyPrefix}${money(net)}`
+                          : `We owe ${moneyPrefix}${money(Math.abs(net))}`}
                       </td>
                     </tr>
                   );

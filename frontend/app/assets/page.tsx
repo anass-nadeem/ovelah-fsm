@@ -1,5 +1,7 @@
 "use client";
 
+import { useIdentity } from "@/lib/identity";
+
 import { useEffect, useMemo, useState } from "react";
 
 type Asset = {
@@ -17,10 +19,10 @@ const ASSET_TYPES = ["Tool", "Vehicle", "Equipment", "Other"];
 
 function money(value: number | string | null) {
   if (value === null || value === undefined) return "—";
-  return `Rs. ${Number(value).toLocaleString("en-PK", {
+  return Number(value).toLocaleString("en-PK", {
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
-  })}`;
+  });
 }
 
 function formatDate(date: string | null) {
@@ -31,6 +33,9 @@ function formatDate(date: string | null) {
 }
 
 export default function AssetsPage() {
+  const identity = useIdentity();
+  const currency = identity?.currency ?? (identity?.company_code === "IES" ? "Rs." : "");
+  const moneyPrefix = currency ? currency + " " : "";
   const [assets, setAssets] = useState<Asset[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -174,7 +179,7 @@ export default function AssetsPage() {
             Total Asset Value
           </p>
           <p className="mt-1 text-2xl font-semibold text-gray-900">
-            {money(totalValue)}
+            {moneyPrefix}{money(totalValue)}
           </p>
         </div>
 
@@ -216,7 +221,7 @@ export default function AssetsPage() {
 
               <div>
                 <label className="mb-2 block text-sm font-medium text-gray-700">
-                  Value (Rs., optional)
+                  Value ({currency ? currency + ", " : ""}optional)
                 </label>
                 <input
                   type="number"
@@ -345,7 +350,7 @@ export default function AssetsPage() {
                       {formatDate(asset.purchase_date)}
                     </td>
                     <td className="px-4 py-4 text-right font-medium text-gray-900">
-                      {money(asset.value)}
+                      {asset.value == null ? money(asset.value) : moneyPrefix + money(asset.value)}
                     </td>
                     <td className="px-4 py-4 text-right">
                       <button

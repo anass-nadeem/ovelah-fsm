@@ -7,7 +7,8 @@
 | 0 | Existing local installation inspected. The initial eight-part review is in [TECHNICAL-AUDIT.md](TECHNICAL-AUDIT.md). |
 | 2 | Implemented in the isolated Phase 2 checkout. The company isolation scenario and both read-only-source migration rehearsals passed. |
 | 3 | Automated checks passed. IES confirmed the named owner sign-in on the restored copy. Staff workflow acceptance and live invitation and recovery email verification remain open. [Phase 3 verification, demo and recovery](PHASE-3.md) |
-| 4 and 5 | Company branding and configuration follow Phase 3, then mobile responsiveness. |
+| 4 | Company settings, private branding assets, and document snapshots implemented on a separate branch. Migration, browser and historical PDF checks passed. [Phase 4 verification and demo](PHASE-4.md) |
+| 5 | Next development phase. Make navigation, tables and forms usable on phones and tablets. |
 | 1 | Scheduled after branding and mobile verification. |
 | 6 | Deployment and migration of the operating installation require explicit approval. |
 | 7 | UK configuration and market readiness follow the preceding phases. |

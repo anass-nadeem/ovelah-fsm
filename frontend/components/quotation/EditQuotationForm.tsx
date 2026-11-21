@@ -8,6 +8,8 @@ import QuotationItemsTable, {
   QuotationRow,
 } from "./QuotationItemsTable";
 import QuotationSummary from "./QuotationSummary";
+import type { DocumentDisplay } from "@/lib/documentDisplay";
+import { useIdentity } from "@/lib/identity";
 
 const API_URL = "http://127.0.0.1:8000";
 
@@ -22,7 +24,7 @@ type QuotationItem = {
   amount: number | string;
 };
 
-type Quotation = {
+type Quotation = DocumentDisplay & {
   id: number;
   job_id: number | null;
   reference_number: string;
@@ -50,6 +52,7 @@ export default function EditQuotationForm({
   quotationId,
 }: Props) {
   const router = useRouter();
+  const isIES = useIdentity()?.company_code === "IES";
 
   const [quotation, setQuotation] =
     useState<Quotation | null>(null);
@@ -85,13 +88,13 @@ export default function EditQuotationForm({
     useState("");
 
   const [paymentTerms, setPaymentTerms] =
-    useState("As per KFC Policy.");
+    useState("");
 
   const [validity, setValidity] =
-    useState("15 Days.");
+    useState("");
 
   const [jobCompletion, setJobCompletion] =
-    useState("within 2-3 working days.");
+    useState("");
 
   const [rows, setRows] =
     useState<QuotationRow[]>([]);
@@ -143,20 +146,9 @@ export default function EditQuotationForm({
       setSubject(data.subject || "");
       setDescription(data.description || "");
 
-      setPaymentTerms(
-        data.payment_terms ||
-          "As per KFC Policy."
-      );
-
-      setValidity(
-        data.validity ||
-          "15 Days."
-      );
-
-      setJobCompletion(
-        data.job_completion ||
-          "within 2-3 working days."
-      );
+      setPaymentTerms(data.payment_terms);
+      setValidity(data.validity);
+      setJobCompletion(data.job_completion);
 
       setRows(
         data.items.map((item) => ({
@@ -408,7 +400,7 @@ export default function EditQuotationForm({
 
         <div className="my-8 border-t border-gray-200" />
 
-        <QuotationSummary total={total} />
+        <QuotationSummary total={total} options={quotation ?? {}} fallback={isIES ? "Rs. " : ""} />
 
         {/* Revision Description */}
 

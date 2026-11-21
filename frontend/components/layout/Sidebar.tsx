@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname, useRouter } from "next/navigation";
@@ -180,7 +180,27 @@ function isActive(pathname: string, href: string) {
   return pathname === href || pathname.startsWith(`${href}/`);
 }
 
-function SidebarContent() {
+function CompanyMark({ logo, small = false }: { logo: string | null; small?: boolean }) {
+  const identity = useIdentity();
+  const isIES = identity?.company_code === "IES";
+  const size = small ? 26 : 34;
+  const defaultName = identity?.company_name === "Infinity Engineering Solutions" || identity?.company_name === "IES";
+  const src = logo ?? (isIES ? "/ies-mark.png" : null);
+  return (
+    <div className="flex items-center gap-2.5">
+      {src && <Image src={src} alt="" width={size} height={size} unoptimized className="shrink-0 rounded object-contain" />}
+      <div className="leading-tight">
+        <p className="font-[family-name:var(--font-display)] text-sm font-bold text-white">
+          {isIES && defaultName ? "INFINITY" : identity?.company_name}
+        </p>
+        {isIES && defaultName && !small &&
+          <p className="text-[10px] font-medium uppercase tracking-wider text-white/50">Engineering Solutions</p>}
+      </div>
+    </div>
+  );
+}
+
+function SidebarContent({ logo }: { logo: string | null }) {
   const router = useRouter();
   const identity = useIdentity();
   const pathname = usePathname();
@@ -190,29 +210,15 @@ function SidebarContent() {
 
       {/* Brand */}
       <div className="px-5 pt-6 pb-5">
-        <div className="flex items-center gap-2.5">
-          <Image
-            src="/ies-mark.png"
-            alt=""
-            width={34}
-            height={34}
-            className="shrink-0"
-          />
-
-          <div className="leading-tight">
-            <p className="font-[family-name:var(--font-display)] text-[13.5px] font-bold tracking-tight text-white">
-              INFINITY
-            </p>
-            <p className="text-[10px] font-medium uppercase tracking-wider text-white/50">
-              Engineering Solutions
-            </p>
-          </div>
-        </div>
+        <CompanyMark logo={logo} />
 
         {/* Signature accent rule - echoes the blue/red divider on
             the real letterhead */}
         <div className="mt-5 h-[3px] w-full overflow-hidden rounded-full bg-white/10">
-          <div className="h-full w-full bg-gradient-to-r from-ies-blue via-ies-blue to-ies-red" />
+          <div className="h-full w-full bg-gradient-to-r from-ies-blue via-ies-blue to-ies-red"
+            style={identity?.primary_colour || identity?.secondary_colour ? {
+              background: `linear-gradient(90deg, ${identity.primary_colour ?? "#376aa8"}, ${identity.secondary_colour ?? "#c53e42"})`,
+            } : undefined} />
         </div>
       </div>
 
@@ -234,7 +240,8 @@ function SidebarContent() {
               }`}
             >
               {active && (
-                <span className="absolute left-0 top-1/2 h-5 w-[3px] -translate-y-1/2 rounded-r-full bg-ies-red" />
+                <span className="absolute left-0 top-1/2 h-5 w-[3px] -translate-y-1/2 rounded-r-full bg-ies-red"
+                  style={{backgroundColor: identity?.secondary_colour ?? undefined}} />
               )}
 
               <Icon
@@ -280,7 +287,27 @@ function SidebarContent() {
 
 export default function Sidebar() {
   const pathname = usePathname();
+  const identity = useIdentity();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [logo, setLogo] = useState<string | null>(null);
+  useEffect(() => {
+    if (!identity?.brand_logo) return;
+    const controller = new AbortController();
+    let objectUrl: string | undefined;
+    fetch("http://127.0.0.1:8000/branding/logo", {signal: controller.signal})
+      .then((response) => response.ok ? response.blob() : null)
+      .then((image) => {
+        if (image && !controller.signal.aborted) {
+          objectUrl = URL.createObjectURL(image);
+          setLogo(objectUrl);
+        }
+      }).catch(() => {});
+    return () => {
+      controller.abort();
+      if (objectUrl) URL.revokeObjectURL(objectUrl);
+    };
+  }, [identity]);
+  const visibleLogo = identity?.brand_logo ? logo : null;
 
   if (pathname === "/login" || pathname === "/account") {
     return null;
@@ -290,12 +317,7 @@ export default function Sidebar() {
     <>
       {/* Mobile top bar */}
       <div className="flex items-center justify-between border-b border-gray-200 bg-ies-navy-950 px-4 py-3 lg:hidden">
-        <div className="flex items-center gap-2.5">
-          <Image src="/ies-mark.png" alt="" width={26} height={26} />
-          <span className="font-[family-name:var(--font-display)] text-[13px] font-bold tracking-tight text-white">
-            INFINITY
-          </span>
-        </div>
+        <CompanyMark logo={visibleLogo} small />
 
         <button
           type="button"
@@ -317,7 +339,7 @@ export default function Sidebar() {
       {mobileOpen && (
         <div className="lg:hidden">
           <div className="h-[calc(100vh-53px)] w-full">
-            <SidebarContent />
+            <SidebarContent logo={visibleLogo} />
           </div>
         </div>
       )}
@@ -325,7 +347,7 @@ export default function Sidebar() {
       {/* Desktop sidebar */}
       <aside className="hidden w-60 shrink-0 lg:block">
         <div className="fixed h-screen w-60">
-          <SidebarContent />
+        <SidebarContent logo={visibleLogo} />
         </div>
       </aside>
     </>

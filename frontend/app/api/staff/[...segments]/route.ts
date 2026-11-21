@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 
 const SESSION = "ovelah_staff";
 const collections = new Set(["customers","branches","jobs","items","quotations","invoices","settings","expenses","assets","credits"]);
-const resources = new Set([...collections,"balances","me","users","activity","assignments","attachments"]);
+const resources = new Set([...collections,"balances","me","users","activity","assignments","attachments","branding"]);
 
 async function forward(request: NextRequest, context: { params: Promise<{ segments: string[] }> }) {
   const { segments } = await context.params;

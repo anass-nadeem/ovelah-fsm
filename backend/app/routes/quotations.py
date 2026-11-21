@@ -3,7 +3,7 @@ from decimal import Decimal
 
 from fastapi import APIRouter, Depends, HTTPException
 from fastapi.responses import Response, StreamingResponse
-from sqlalchemy import select
+from sqlalchemy import select, text
 from app.services.numbering_service import next_number
 from sqlalchemy.orm import Session, selectinload
 
@@ -14,6 +14,7 @@ from app.models.quotation import Quotation, QuotationItem
 from app.models.quotation_revision import QuotationRevision
 from app.models.job import Job
 from app.services.pdf_service import generate_quotation_pdf, build_quotation_filename
+from app.services.document_settings import calculate_total, line_amount, quotation_defaults, snapshot_for_quotation
 
 from app.schemas.quotation import (
     QuotationCreate,
@@ -34,9 +35,9 @@ router = APIRouter(
 # GENERATE REFERENCE NUMBER
 # ---------------------------------------------------------
 
-def generate_reference_number(db: Session) -> str:
+def generate_reference_number(db: Session, prefix: str | None) -> str:
     number = next_number(db, "quotation", 1000)
-    return f"{db.info['company_code']}/QT/{number}"
+    return f"{prefix or db.info['company_code'] + '/QT'}/{number}"
 
 
 
@@ -52,7 +53,10 @@ def create_quotation(
     quotation_data: QuotationCreate,
     db: Session = Depends(get_db),
 ):
-    reference_number = generate_reference_number(db)
+    # Serialize policy reads with settings updates and the sequence reservation.
+    db.execute(text("BEGIN IMMEDIATE"))
+    snapshot = snapshot_for_quotation(db)
+    reference_number = generate_reference_number(db, snapshot.get("quote_prefix"))
 
     job = None
 
@@ -77,7 +81,7 @@ def create_quotation(
         job_id=quotation_data.job_id,
         reference_number=reference_number,
         date=quotation_data.quotation_date,
-        ntn_number=quotation_data.ntn_number,
+        ntn_number=quotation_data.ntn_number or snapshot.get("ntn_number"),
         pr_number=pr_number,
         customer_name=quotation_data.customer_name,
         branch_name=quotation_data.branch_name,
@@ -86,9 +90,9 @@ def create_quotation(
         assigned_by=quotation_data.assigned_by,
         subject=quotation_data.subject,
         description=quotation_data.description,
-        payment_terms=quotation_data.payment_terms,
-        validity=quotation_data.validity,
-        job_completion=quotation_data.job_completion,
+        payment_terms=quotation_data.payment_terms if "payment_terms" in quotation_data.model_fields_set else quotation_defaults(snapshot, "payment_terms"),
+        validity=quotation_data.validity if "validity" in quotation_data.model_fields_set else quotation_defaults(snapshot, "validity"),
+        job_completion=quotation_data.job_completion if "job_completion" in quotation_data.model_fields_set else quotation_defaults(snapshot, "job_completion"),
         total_amount=Decimal("0.00"),
         status="Draft",
     )
@@ -99,10 +103,7 @@ def create_quotation(
         quotation_data.items,
         start=1,
     ):
-        amount = (
-            item_data.qty
-            * item_data.unit_rate
-        )
+        amount = line_amount(item_data.qty, item_data.unit_rate, snapshot)
 
         total += amount
 
@@ -120,7 +121,7 @@ def create_quotation(
             quotation_item
         )
 
-    quotation.total_amount = total
+    quotation.total_amount, quotation.document_snapshot = calculate_total(total, snapshot)
 
     db.add(quotation)
 
@@ -423,10 +424,7 @@ def update_quotation(
         quotation_data.items,
         start=1,
     ):
-        amount = (
-            item_data.qty
-            * item_data.unit_rate
-        )
+        amount = line_amount(item_data.qty, item_data.unit_rate, quotation.document_snapshot)
 
         total += amount
 
@@ -448,7 +446,7 @@ def update_quotation(
     # Update total amount
     # --------------------------------------------------
 
-    quotation.total_amount = total
+    quotation.total_amount, quotation.document_snapshot = calculate_total(total, quotation.document_snapshot)
 
     # --------------------------------------------------
     # Create revision history record

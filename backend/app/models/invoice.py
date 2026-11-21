@@ -1,15 +1,18 @@
 from datetime import date, datetime
 from decimal import Decimal
 
-from sqlalchemy import UniqueConstraint, Date, DateTime, ForeignKey, Numeric, String
+from sqlalchemy import JSON, UniqueConstraint, Date, DateTime, ForeignKey, Numeric, String
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.database import Base, CompanyOwned
+from app.models.document_presentation import DocumentPresentation
 
 
-class Invoice(CompanyOwned, Base):
+class Invoice(DocumentPresentation, CompanyOwned, Base):
     __tablename__ = "invoices"
     __table_args__ = (UniqueConstraint("company_id", "invoice_number"),)
+
+    document_snapshot: Mapped[dict | None] = mapped_column(JSON)
 
     id: Mapped[int] = mapped_column(primary_key=True, index=True)
 

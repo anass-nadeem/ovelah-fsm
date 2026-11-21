@@ -71,9 +71,11 @@ def exercise(interactive=False):
             api_env.setdefault("WEASYPRINT_EXE_PATH",str(local_renderer))
         api = subprocess.Popen([sys.executable,"-c",
             "from pathlib import Path; import sys, uvicorn; from app.routes import job_files; "
+            "from app.services import brand_assets; "
             "job_files.PHOTO_ROOT = Path(sys.argv[2]); "
+            "brand_assets.ROOT = Path(sys.argv[3]); "
             "uvicorn.run('app.main:app', host='127.0.0.1', port=int(sys.argv[1]), access_log=False)",
-            str(api_port),str(Path(scratch)/"photos")],cwd=BACKEND,env=api_env)
+            str(api_port),str(Path(scratch)/"photos"),str(Path(scratch)/"branding")],cwd=BACKEND,env=api_env)
         stack.callback(stop,api)
         ready(f"http://127.0.0.1:{api_port}/health",api)
         env = dict(os.environ, OVELAH_STAFF_BACKEND_PORT=str(api_port), NEXT_TELEMETRY_DISABLED="1")
@@ -144,9 +146,33 @@ def exercise(interactive=False):
                 page.get_by_label("Assigned technician").select_option(label="Sample Technician")
                 expect(page.get_by_label("Work notes")).to_be_visible()
                 expect(page.get_by_role("status")).to_have_text("Saved.")
+                page.get_by_role("link", name="Settings", exact=True).click()
+                page.get_by_label("Company name").fill("Sample Services")
+                page.get_by_label("Currency code").fill("PKR")
+                page.get_by_label("Tax treatment").select_option("exclusive")
+                page.get_by_label("Tax rate (%)").fill("20")
+                page.get_by_label("Quotation prefix").fill("SAMPLE")
+                page.get_by_role("button", name="Save settings").click()
+                expect(page.get_by_role("status")).to_have_text("Settings saved.")
+                logo = BytesIO()
+                Image.new("RGBA", (12, 12), "navy").save(logo, format="PNG")
+                page.get_by_label("Company logo").set_input_files(
+                    {"name":"logo.png", "mimeType":"image/png", "buffer":logo.getvalue()})
+                expect(page.get_by_role("status")).to_have_text("Company logo saved.")
+                expect(page.get_by_text("Sample Services", exact=True).filter(visible=True)).to_be_visible()
+                assert page.request.get(base+"/api/staff/branding/logo").headers["content-type"] == "image/png"
+                branded_quote = create("quotations", {"quotation_date":"2026-11-21", "customer_name":"Example client",
+                    "branch_name":"Example building", "items":[{"description":"New visit","qty":1,"uom":"ea","unit_rate":25}]})
+                page.goto(f"{base}/quotations/{branded_quote}")
+                expect(page.get_by_text("PKR 30.00", exact=True)).to_be_visible()
+                branded_pdf = page.request.get(f"{base}/api/staff/quotations/{branded_quote}/pdf", timeout=60000)
+                assert branded_pdf.ok and branded_pdf.body().startswith(b"%PDF-")
             else:
                 expect(page.get_by_role("link",name="Staff accounts")).to_have_count(0)
                 assert page.request.get(base+"/api/staff/users").status==403
+                if path == "/":
+                    page.get_by_role("link", name="Settings", exact=True).click()
+                    expect(page.get_by_label("Company name")).to_be_disabled()
             if path == "/jobs":
                 page.goto(f"{base}/jobs/{job}")
                 page.get_by_label("Progress").select_option("Completed")
@@ -170,6 +196,7 @@ def exercise(interactive=False):
             assert page.request.get(base+"/api/staff/me").status==401
         print("Browser checks passed for all three roles, validation, login errors, /me, navigation, CSRF and logout.")
         print("Verified job assignment, completion notes, authorized photo access and Windows invoice PDF rendering.")
+        print("Verified branding settings, logo upload, tax display and branded quotation PDF in Edge.")
 
 
 if __name__ == "__main__":

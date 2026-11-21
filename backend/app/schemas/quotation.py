@@ -105,6 +105,13 @@ class QuotationRevisionResponse(BaseModel):
 
 class QuotationResponse(BaseModel):
     id: int
+    currency: str | None = None
+    locale: str | None = None
+    date_format: str | None = None
+    net_amount: Decimal | None = None
+    tax_amount: Decimal | None = None
+    tax_label: str | None = None
+    tax_mode: str = "none"
     job_id: int | None
 
     reference_number: str

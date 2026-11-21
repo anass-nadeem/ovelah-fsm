@@ -88,6 +88,7 @@ def get_db(request: Request, company=Depends(require_auth)):
         action = "progress"
     check(company.role, f"{module}.{action}")
     with SessionLocal(info={"company_id": company.id, "company_code": company.code,
+                            "company_name": company.company_name or company.code,
                             "user_id": company.user_id, "role": company.role}) as db:
         try:
             yield db

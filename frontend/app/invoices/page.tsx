@@ -1,5 +1,8 @@
 "use client";
 
+import { documentDate, documentMoney, type DocumentDisplay } from "@/lib/documentDisplay";
+import { useIdentity } from "@/lib/identity";
+
 import { Suspense, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
@@ -7,7 +10,7 @@ import { useSearchParams } from "next/navigation";
 import InvoiceStatusBadge from "@/components/invoice/InvoiceStatusBadge";
 import { openFile } from "@/lib/downloadFile";
 
-type Invoice = {
+type Invoice = DocumentDisplay & {
   id: number;
   quotation_id: number;
   invoice_number: string;
@@ -33,6 +36,7 @@ export default function InvoicesPage() {
 }
 
 function InvoicesPageContent() {
+  const isIES = useIdentity()?.company_code === "IES";
   const searchParams = useSearchParams();
 
   const [invoices, setInvoices] = useState<Invoice[]>([]);
@@ -100,16 +104,6 @@ function InvoicesPageContent() {
   }, [invoices, search, statusFilter]);
 
   const statuses = ["All", "Draft", "Sent", "Paid"];
-
-  function formatDate(date: string) {
-    const parts = date.split("-");
-
-    if (parts.length !== 3) {
-      return date;
-    }
-
-    return `${parts[2]}/${parts[1]}/${parts[0]}`;
-  }
 
   function formatAmount(amount: number | string) {
     return Number(amount || 0).toLocaleString("en-PK", {
@@ -267,7 +261,7 @@ function InvoicesPageContent() {
                       </td>
 
                       <td className="px-4 py-4 text-gray-600">
-                        {formatDate(invoice.invoice_date)}
+                        {documentDate(invoice.invoice_date, invoice)}
                       </td>
 
                       <td className="px-4 py-4 font-medium text-gray-800">
@@ -283,7 +277,7 @@ function InvoicesPageContent() {
                       </td>
 
                       <td className="px-4 py-4 text-right font-medium text-gray-900">
-                        Rs. {formatAmount(invoice.total_amount)}
+                        {invoice.currency || invoice.locale ? documentMoney(invoice.total_amount, invoice, isIES ? "Rs. " : "") : (isIES ? "Rs. " : "") + formatAmount(invoice.total_amount)}
                       </td>
 
                       <td className="px-4 py-4">

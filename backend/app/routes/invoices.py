@@ -12,6 +12,7 @@ from app.database import get_db
 from app.models.invoice import Invoice, InvoiceItem
 from app.models.quotation import Quotation
 from app.services.pdf_service import generate_invoice_pdf, generate_receiving_pdf, build_invoice_filename
+from app.services.document_settings import calculate_total, line_amount
 
 from app.schemas.invoice import (
     InvoiceCreate,
@@ -91,6 +92,9 @@ def create_invoice(
     invoice_number = invoice_number_from_reference(
         quotation.reference_number
     )
+    snapshot = quotation.document_snapshot or {}
+    if invoice_prefix := snapshot.get("invoice_prefix"):
+        invoice_number = f"{invoice_prefix}-{invoice_number}"
 
     conflicting_invoice = db.scalar(
         select(Invoice).where(Invoice.invoice_number == invoice_number)
@@ -124,7 +128,8 @@ def create_invoice(
         pr_number=quotation.pr_number,
         subject=quotation.subject,
         total_amount=quotation.total_amount,
-        payment_terms=quotation.payment_terms,
+        payment_terms=snapshot.get("invoice_payment_terms") or quotation.payment_terms,
+        document_snapshot=quotation.document_snapshot,
         status="Draft",
     )
 
@@ -405,7 +410,7 @@ def update_invoice(
     total = Decimal("0.00")
 
     for index, item_data in enumerate(invoice_data.items, start=1):
-        amount = item_data.qty * item_data.unit_rate
+        amount = line_amount(item_data.qty, item_data.unit_rate, invoice.document_snapshot)
         total += amount
 
         invoice.items.append(
@@ -419,7 +424,7 @@ def update_invoice(
             )
         )
 
-    invoice.total_amount = total
+    invoice.total_amount, invoice.document_snapshot = calculate_total(total, invoice.document_snapshot)
 
     db.commit()
     db.refresh(invoice, attribute_names=["items"])

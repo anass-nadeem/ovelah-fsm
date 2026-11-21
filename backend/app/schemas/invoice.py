@@ -47,8 +47,8 @@ class InvoiceUpdate(TenantInput):
 
     customer_name: str
     branch_name: str
-    customer_id: int | None
-    branch_id: int | None
+    customer_id: int | None = None
+    branch_id: int | None = None
     assigned_by: str | None
     pr_number: str | None
     subject: str | None
@@ -70,6 +70,13 @@ class InvoiceItemResponse(BaseModel):
 
 class InvoiceResponse(BaseModel):
     id: int
+    currency: str | None = None
+    locale: str | None = None
+    date_format: str | None = None
+    net_amount: Decimal | None = None
+    tax_amount: Decimal | None = None
+    tax_label: str | None = None
+    tax_mode: str = "none"
     quotation_id: int
 
     invoice_number: str

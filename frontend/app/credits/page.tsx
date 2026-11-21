@@ -1,5 +1,7 @@
 "use client";
 
+import { useIdentity } from "@/lib/identity";
+
 import { useEffect, useMemo, useState } from "react";
 
 type Credit = {
@@ -28,6 +30,9 @@ function formatDate(date: string) {
 }
 
 export default function CreditsPage() {
+  const identity = useIdentity();
+  const currency = identity?.currency ?? (identity?.company_code === "IES" ? "Rs." : "");
+  const moneyPrefix = currency ? currency + " " : "";
   const [credits, setCredits] = useState<Credit[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -189,7 +194,7 @@ export default function CreditsPage() {
               We Owe (Open)
             </p>
             <p className="mt-1 text-2xl font-semibold text-red-600">
-              Rs. {money(totals.payable)}
+              {moneyPrefix}{money(totals.payable)}
             </p>
           </div>
           <div className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
@@ -197,7 +202,7 @@ export default function CreditsPage() {
               Owed To Us (Open)
             </p>
             <p className="mt-1 text-2xl font-semibold text-green-600">
-              Rs. {money(totals.receivable)}
+              {moneyPrefix}{money(totals.receivable)}
             </p>
           </div>
         </div>
@@ -239,7 +244,7 @@ export default function CreditsPage() {
 
               <div>
                 <label className="mb-2 block text-sm font-medium text-gray-700">
-                  Amount (Rs.)
+                  Amount{currency && ` (${currency})`}
                 </label>
                 <input
                   type="number"
@@ -393,7 +398,7 @@ export default function CreditsPage() {
                       {credit.description || "—"}
                     </td>
                     <td className="px-4 py-4 text-right font-medium text-gray-900">
-                      Rs. {money(credit.amount)}
+                      {moneyPrefix}{money(credit.amount)}
                     </td>
                     <td className="px-4 py-4">
                       <span

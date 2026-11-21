@@ -1,5 +1,7 @@
 "use client";
 
+import { useIdentity } from "@/lib/identity";
+
 import { useEffect, useMemo, useState } from "react";
 
 type Expense = {
@@ -39,6 +41,9 @@ function formatDate(date: string) {
 }
 
 export default function ExpensesPage() {
+  const identity = useIdentity();
+  const currency = identity?.currency ?? (identity?.company_code === "IES" ? "Rs." : "");
+  const moneyPrefix = currency ? currency + " " : "";
   const [expenses, setExpenses] = useState<Expense[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -214,7 +219,7 @@ export default function ExpensesPage() {
           </div>
 
           <p className="mt-2 text-2xl font-semibold text-gray-900">
-            Rs. {money(monthlyBreakdown.total)}
+            {moneyPrefix}{money(monthlyBreakdown.total)}
           </p>
 
           {monthlyBreakdown.rows.length > 0 && (
@@ -226,7 +231,7 @@ export default function ExpensesPage() {
                 >
                   <span className="text-gray-600">{category}</span>
                   <span className="font-medium text-gray-900">
-                    Rs. {money(amount)}
+                    {moneyPrefix}{money(amount)}
                   </span>
                 </div>
               ))}
@@ -271,7 +276,7 @@ export default function ExpensesPage() {
 
               <div>
                 <label className="mb-2 block text-sm font-medium text-gray-700">
-                  Amount (Rs.)
+                  Amount{currency && ` (${currency})`}
                 </label>
                 <input
                   type="number"
@@ -402,7 +407,7 @@ export default function ExpensesPage() {
                       {expense.paid_by || "—"}
                     </td>
                     <td className="px-4 py-4 text-right font-medium text-gray-900">
-                      Rs. {money(expense.amount)}
+                      {moneyPrefix}{money(expense.amount)}
                     </td>
                     <td className="px-4 py-4 text-right">
                       <button
