@@ -1,6 +1,8 @@
 "use client";
 
 import { API_URL } from "@/lib/api";
+import { companyToday } from "@/lib/documentDisplay";
+import { useIdentity } from "@/lib/identity";
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -21,7 +23,7 @@ type Branch = {
 export default function NewJobPage() {
   const router = useRouter();
 
-  const today = new Date().toISOString().split("T")[0];
+  const today = companyToday(useIdentity()?.time_zone);
 
   const [customers, setCustomers] = useState<Customer[]>([]);
   const [branches, setBranches] = useState<Branch[]>([]);

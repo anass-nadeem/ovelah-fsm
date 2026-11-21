@@ -14,7 +14,7 @@ from app.models.quotation import Quotation, QuotationItem
 from app.models.quotation_revision import QuotationRevision
 from app.models.job import Job
 from app.services.pdf_service import generate_quotation_pdf, build_quotation_filename
-from app.services.document_settings import calculate_total, line_amount, quotation_defaults, snapshot_for_quotation
+from app.services.document_settings import calculate_total, line_amount, quotation_defaults, snapshot_for_quotation, vat_rate_for_input
 
 from app.schemas.quotation import (
     QuotationCreate,
@@ -97,15 +97,11 @@ def create_quotation(
         status="Draft",
     )
 
-    total = Decimal("0.00")
-
     for index, item_data in enumerate(
         quotation_data.items,
         start=1,
     ):
         amount = line_amount(item_data.qty, item_data.unit_rate, snapshot)
-
-        total += amount
 
         quotation_item = QuotationItem(
             sr_no=index,
@@ -115,13 +111,14 @@ def create_quotation(
             uom=item_data.uom,
             unit_rate=item_data.unit_rate,
             amount=amount,
+            vat_rate=vat_rate_for_input(item_data, snapshot),
         )
 
         quotation.items.append(
             quotation_item
         )
 
-    quotation.total_amount, quotation.document_snapshot = calculate_total(total, snapshot)
+    quotation.total_amount, quotation.document_snapshot = calculate_total(quotation.items, snapshot)
 
     db.add(quotation)
 
@@ -418,15 +415,11 @@ def update_quotation(
     # Add updated quotation items
     # --------------------------------------------------
 
-    total = Decimal("0.00")
-
     for index, item_data in enumerate(
         quotation_data.items,
         start=1,
     ):
         amount = line_amount(item_data.qty, item_data.unit_rate, quotation.document_snapshot)
-
-        total += amount
 
         quotation_item = QuotationItem(
             sr_no=index,
@@ -436,6 +429,7 @@ def update_quotation(
             uom=item_data.uom,
             unit_rate=item_data.unit_rate,
             amount=amount,
+            vat_rate=vat_rate_for_input(item_data, quotation.document_snapshot),
         )
 
         quotation.items.append(
@@ -446,7 +440,7 @@ def update_quotation(
     # Update total amount
     # --------------------------------------------------
 
-    quotation.total_amount, quotation.document_snapshot = calculate_total(total, quotation.document_snapshot)
+    quotation.total_amount, quotation.document_snapshot = calculate_total(quotation.items, quotation.document_snapshot)
 
     # --------------------------------------------------
     # Create revision history record

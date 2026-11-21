@@ -1,4 +1,5 @@
 from app.schemas.tenant import TenantInput
+from app.schemas.vat import VATRate
 from datetime import date, datetime
 from decimal import Decimal
 
@@ -23,6 +24,7 @@ class QuotationItemCreate(TenantInput):
     qty: Decimal
     uom: str
     unit_rate: Decimal
+    vat_rate: VATRate | None = None
 
 
 class QuotationItemUpdate(TenantInput):
@@ -31,6 +33,7 @@ class QuotationItemUpdate(TenantInput):
     qty: Decimal
     uom: str
     unit_rate: Decimal
+    vat_rate: VATRate | None = None
 
 
 class QuotationCreate(TenantInput):
@@ -93,6 +96,7 @@ class QuotationItemResponse(BaseModel):
     uom: str
     unit_rate: Decimal
     amount: Decimal
+    vat_rate: Decimal | None = None
 
 
 class QuotationRevisionResponse(BaseModel):
@@ -112,6 +116,8 @@ class QuotationResponse(BaseModel):
     tax_amount: Decimal | None = None
     tax_label: str | None = None
     tax_mode: str = "none"
+    time_zone: str | None = None
+    vat_registration_number: str | None = None
     job_id: int | None
 
     reference_number: str

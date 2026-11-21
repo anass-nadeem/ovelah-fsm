@@ -1,8 +1,9 @@
 from app.schemas.tenant import TenantInput
+from app.schemas.vat import VATRate
 from datetime import date, datetime
 from decimal import Decimal
 
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 from enum import Enum
 
 
@@ -26,6 +27,8 @@ class InvoiceCreate(TenantInput):
 
     quotation_id: int
     invoice_date: date
+    tax_point: date | None = None
+    customer_address: str | None = Field(default=None, max_length=500)
 
 
 class InvoiceItemInput(TenantInput):
@@ -33,6 +36,7 @@ class InvoiceItemInput(TenantInput):
     qty: Decimal
     uom: str
     unit_rate: Decimal
+    vat_rate: VATRate | None = None
 
 
 class InvoiceUpdate(TenantInput):
@@ -44,6 +48,8 @@ class InvoiceUpdate(TenantInput):
     """
 
     invoice_date: date
+    tax_point: date | None = None
+    customer_address: str | None = Field(default=None, max_length=500)
 
     customer_name: str
     branch_name: str
@@ -66,6 +72,7 @@ class InvoiceItemResponse(BaseModel):
     uom: str
     unit_rate: Decimal
     amount: Decimal
+    vat_rate: Decimal | None = None
 
 
 class InvoiceResponse(BaseModel):
@@ -77,6 +84,10 @@ class InvoiceResponse(BaseModel):
     tax_amount: Decimal | None = None
     tax_label: str | None = None
     tax_mode: str = "none"
+    time_zone: str | None = None
+    vat_registration_number: str | None = None
+    tax_point: date | None = None
+    customer_address: str | None = None
     quotation_id: int
 
     invoice_number: str

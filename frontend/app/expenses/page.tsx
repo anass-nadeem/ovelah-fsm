@@ -1,6 +1,7 @@
 "use client";
 
 import { API_URL } from "@/lib/api";
+import { companyToday } from "@/lib/documentDisplay";
 
 import MobileCell from "@/components/shared/MobileCell";
 
@@ -55,7 +56,7 @@ export default function ExpensesPage() {
   const [submitting, setSubmitting] = useState(false);
   const [formError, setFormError] = useState("");
 
-  const today = new Date().toISOString().split("T")[0];
+  const today = companyToday(identity?.time_zone);
   const [date, setDate] = useState(today);
   const [category, setCategory] = useState(CATEGORIES[0]);
   const [description, setDescription] = useState("");
@@ -86,7 +87,7 @@ export default function ExpensesPage() {
     return expenses.filter((e) => e.category === categoryFilter);
   }, [expenses, categoryFilter]);
 
-  const currentMonthValue = new Date().toISOString().slice(0, 7);
+  const currentMonthValue = today.slice(0, 7);
   const [summaryMonth, setSummaryMonth] = useState(currentMonthValue);
 
   const monthlyBreakdown = useMemo(() => {

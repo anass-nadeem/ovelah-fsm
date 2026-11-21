@@ -11,19 +11,18 @@ import QuotationItemsTable, {
 } from "./QuotationItemsTable";
 import QuotationSummary from "./QuotationSummary";
 import { useIdentity } from "@/lib/identity";
-import type { DocumentDisplay } from "@/lib/documentDisplay";
+import { companyToday, type DocumentDisplay } from "@/lib/documentDisplay";
 
 export default function QuotationForm() {
-  const isIES = useIdentity()?.company_code === "IES";
+  const identity = useIdentity();
+  const isIES = identity?.company_code === "IES";
   const router = useRouter();
   const searchParams = useSearchParams();
   const jobIdParam = searchParams.get("job_id");
   const jobId = jobIdParam ? Number(jobIdParam) : null;
 
   const [jobLoadError, setJobLoadError] = useState("");
-  const today = new Date()
-    .toISOString()
-    .split("T")[0];
+  const today = companyToday(identity?.time_zone);
 
   const [quotationDate, setQuotationDate] =
     useState(today);
@@ -251,6 +250,7 @@ export default function QuotationForm() {
 
               unit_rate:
                 row.unit_rate,
+              vat_rate: row.vat_rate || null,
             })),
 
             payment_terms:
@@ -400,6 +400,7 @@ export default function QuotationForm() {
         <QuotationItemsTable
           rows={rows}
           onChange={setRows}
+          vat={Boolean(options.vat_registration_number)}
         />
 
         <div className="my-8 border-t border-gray-200" />

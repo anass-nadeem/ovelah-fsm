@@ -37,10 +37,11 @@ import shutil
 import subprocess
 import tempfile
 from base64 import b64encode
-from datetime import date
+from datetime import date, datetime
 from decimal import Decimal
 from io import BytesIO
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 from jinja2 import Environment, FileSystemLoader, select_autoescape
 
@@ -50,6 +51,7 @@ from app.models.company_settings import CompanySettings
 from app.models.quotation import Quotation
 from app.models.invoice import Invoice
 from app.services import brand_assets
+from app.services.document_settings import vat_line
 
 BACKEND_DIR = Path(__file__).resolve().parent.parent.parent
 APP_DIR = BACKEND_DIR / "app"
@@ -83,9 +85,9 @@ _jinja_env = Environment(
 )
 
 
-def _fmt_amount(value, locale=None) -> str:
+def _fmt_amount(value, locale=None, precision=2) -> str:
     value = Decimal(value or 0)
-    formatted = f"{value:,.2f}"
+    formatted = f"{value:,.{precision}f}"
     if locale == "de-DE":
         return formatted.translate(str.maketrans(",.", ".,"))
     if locale == "fr-FR":
@@ -212,23 +214,34 @@ def _totals(document):
     return dict(total_amount_display=money(document.total_amount),
                 net_amount_display=money(net) if net is not None else None,
                 tax_amount_display=money(snapshot["tax_amount"]) if net is not None else None,
-                tax_description=f"{snapshot.get('tax_label', 'Tax')} ({snapshot.get('tax_rate', '0')}%)")
+                vat_registration_number=document.vat_registration_number,
+                tax_description="VAT total" if document.vat_registration_number
+                else f"{snapshot.get('tax_label', 'Tax')} ({snapshot.get('tax_rate', '0')}%)")
 
 
-def _render_quotation_html(quotation: Quotation) -> str:
-    template = _jinja_env.get_template("quotation.html")
-
-    items = [
-        {
+def _priced_lines(document):
+    for item in document.items:
+        unit_rate, amount = item.unit_rate, item.amount
+        rate_label, precision = None, 2
+        if document.vat_registration_number:
+            rate, amount, _ = vat_line(item, document.document_snapshot)
+            rate_label = _fmt_qty(rate) + "%"
+            if document.tax_mode == "inclusive" and rate:
+                unit_rate /= 1 + rate / 100
+                precision = 4
+        yield {
             "sr_no": item.sr_no,
             "description": item.description,
             "qty_display": _fmt_qty(item.qty),
             "uom": item.uom,
-            "unit_rate_display": _fmt_amount(item.unit_rate, quotation.locale),
-            "amount_display": _fmt_amount(item.amount, quotation.locale),
+            "unit_rate_display": _fmt_amount(unit_rate, document.locale, precision),
+            "amount_display": _fmt_amount(amount, document.locale),
+            "vat_rate_display": rate_label,
         }
-        for item in quotation.items
-    ]
+
+
+def _render_quotation_html(quotation: Quotation) -> str:
+    template = _jinja_env.get_template("quotation.html")
 
         # Defaults to shown (True) when there's no linked customer to
     # check yet - matches the behavior every quotation already had
@@ -252,7 +265,7 @@ def _render_quotation_html(quotation: Quotation) -> str:
         pr_number=quotation.pr_number,
         show_pr_number=show_pr_number,
         subject=quotation.subject,
-        items=items,
+        items=list(_priced_lines(quotation)),
         **_totals(quotation),
         payment_terms=quotation.payment_terms,
         validity=quotation.validity,
@@ -263,37 +276,30 @@ def _render_quotation_html(quotation: Quotation) -> str:
 def _render_invoice_html(invoice: Invoice) -> str:
     template = _jinja_env.get_template("invoice.html")
 
-    items = [
-        {
-            "sr_no": item.sr_no,
-            "description": item.description,
-            "qty_display": _fmt_qty(item.qty),
-            "uom": item.uom,
-            "unit_rate_display": _fmt_amount(item.unit_rate, invoice.locale),
-            "amount_display": _fmt_amount(item.amount, invoice.locale),
-        }
-        for item in invoice.items
-    ]
-
     show_pr_number = (
         invoice.customer.requires_pr_number
         if invoice.customer is not None
         else True
     )
 
+    title = "Invoice"
+    if invoice.vat_registration_number:
+        title = "Draft VAT Invoice" if invoice.status == "Draft" else "VAT Invoice"
     return template.render(
         **_letterhead(invoice),
-        document_title="Invoice",
+        document_title=title,
         document_number_label="Invoice Number",
         document_number=invoice.invoice_number,
         document_date=_fmt_date(invoice.invoice_date, invoice.date_format),
+        tax_point=_fmt_date(invoice.tax_point, invoice.date_format) if invoice.tax_point else None,
         customer_name=invoice.customer_name,
+        customer_address=invoice.customer_address,
         branch_name=invoice.branch_name,
         assigned_by=invoice.assigned_by,
         pr_number=invoice.pr_number,
         show_pr_number=show_pr_number,
         subject=invoice.subject,
-        items=items,
+        items=list(_priced_lines(invoice)),
         **_totals(invoice),
         payment_terms=invoice.payment_terms,
         validity=None,
@@ -324,7 +330,8 @@ def _render_receiving_html(invoice: Invoice) -> str:
 
     return template.render(
         **_letterhead(invoice),
-        document_date=_fmt_date(date.today(), invoice.date_format),
+        document_date=_fmt_date(datetime.now(ZoneInfo(invoice.time_zone)).date() if invoice.time_zone else date.today(),
+                                invoice.date_format),
         branch_name=invoice.branch_name,
         pr_number=invoice.pr_number,
         items=items,

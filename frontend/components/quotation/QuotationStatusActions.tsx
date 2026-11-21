@@ -4,19 +4,29 @@ import { API_URL } from "@/lib/api";
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import { companyToday } from "@/lib/documentDisplay";
+import { useIdentity } from "@/lib/identity";
+import VatInvoiceFields from "@/components/invoice/VatInvoiceFields";
 
 type Props = {
   quotationId: number;
   currentStatus: string;
+  vatInvoice?: boolean;
+  timeZone?: string | null;
   onStatusChanged: (status: string) => void;
 };
 
 export default function QuotationStatusActions({
   quotationId,
   currentStatus,
+  vatInvoice = false,
+  timeZone,
   onStatusChanged,
 }: Props) {
   const router = useRouter();
+  const identity = useIdentity();
+  const [taxPoint, setTaxPoint] = useState("");
+  const [address, setAddress] = useState("");
 
   const [loading, setLoading] =
     useState(false);
@@ -65,8 +75,8 @@ export default function QuotationStatusActions({
           },
           body: JSON.stringify({
             quotation_id: quotationId,
-            invoice_date:
-              new Date().toISOString().split("T")[0],
+            invoice_date: companyToday(timeZone ?? identity?.time_zone),
+            ...(vatInvoice && {tax_point: taxPoint, customer_address: address.trim()}),
           }),
         }
       );
@@ -144,6 +154,10 @@ export default function QuotationStatusActions({
 
   return (
     <div className="space-y-3">
+      {currentStatus === "Approved" && vatInvoice && (
+        <VatInvoiceFields taxPoint={taxPoint} address={address}
+          setTaxPoint={setTaxPoint} setAddress={setAddress} />
+      )}
       <div className="flex flex-wrap gap-2">
 
         {currentStatus === "Draft" && (
@@ -188,7 +202,7 @@ export default function QuotationStatusActions({
         {currentStatus === "Approved" && (
           <button
             type="button"
-            disabled={loading}
+            disabled={loading || (vatInvoice && (!taxPoint || !address.trim()))}
             onClick={generateInvoice}
             className="rounded-lg bg-purple-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-purple-700 disabled:opacity-50"
           >

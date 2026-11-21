@@ -9,3 +9,4 @@ email-validator>=2,<3
 Pillow>=11
 psycopg[binary]>=3.2,<4
 boto3>=1.36,<2
+tzdata>=2025.2

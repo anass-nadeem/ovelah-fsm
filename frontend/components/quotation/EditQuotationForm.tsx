@@ -21,6 +21,7 @@ type QuotationItem = {
   qty: number | string;
   uom: string;
   unit_rate: number | string;
+  vat_rate?: number | string | null;
   amount: number | string;
 };
 
@@ -158,6 +159,7 @@ export default function EditQuotationForm({
           qty: Number(item.qty),
           uom: item.uom,
           unit_rate: Number(item.unit_rate),
+          vat_rate: item.vat_rate == null ? "" : String(Number(item.vat_rate)),
         }))
       );
     }).catch((error) => {
@@ -265,6 +267,7 @@ export default function EditQuotationForm({
               uom: row.uom,
               unit_rate:
                 row.unit_rate,
+              vat_rate: row.vat_rate || null,
             })),
           }),
         }
@@ -396,6 +399,7 @@ export default function EditQuotationForm({
         <QuotationItemsTable
           rows={rows}
           onChange={setRows}
+          vat={Boolean(quotation?.vat_registration_number)}
         />
 
         <div className="my-8 border-t border-gray-200" />

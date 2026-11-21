@@ -13,6 +13,7 @@ export type QuotationRow = {
   qty: number;
   uom: string;
   unit_rate: number;
+  vat_rate?: string;
 };
 
 type Item = {
@@ -28,6 +29,7 @@ type Props = {
   onChange: (rows: QuotationRow[]) => void;
   title?: string;
   subtitle?: string;
+  vat?: boolean;
 };
 
 export default function QuotationItemsTable({
@@ -35,6 +37,7 @@ export default function QuotationItemsTable({
   onChange,
   title = "Quotation Items",
   subtitle = "Search an existing item or enter a manual item.",
+  vat = false,
 }: Props) {
   const [items, setItems] = useState<Item[]>([]);
 
@@ -179,6 +182,7 @@ export default function QuotationItemsTable({
               <th role="columnheader" scope="col" className="w-36 px-3 py-3 text-right font-semibold text-gray-600">
                 Amount
               </th>
+              {vat && <th scope="col" className="px-3 py-3 text-left font-semibold text-gray-600">VAT rate</th>}
 
               <th role="columnheader" scope="col" aria-label="Actions" className="w-16 px-3 py-3"></th>
             </tr>
@@ -196,13 +200,14 @@ export default function QuotationItemsTable({
                 onUpdate={updateRow}
                 onRemove={removeRow}
                 amount={amount}
+                vat={vat}
               />
             ))}
 
             {rows.length === 0 && (
               <tr role="row">
                 <td role="cell"
-                  colSpan={7}
+                  colSpan={vat ? 8 : 7}
                   className="px-6 py-12 text-center text-sm text-gray-500"
                 >
                   No items added yet.
@@ -246,6 +251,7 @@ type QuotationItemRowProps = {
   ) => void;
   onRemove: (id: string) => void;
   amount: (row: QuotationRow) => number;
+  vat: boolean;
 };
 
 function QuotationItemRow({
@@ -257,6 +263,7 @@ function QuotationItemRow({
   onUpdate,
   onRemove,
   amount,
+  vat,
 }: QuotationItemRowProps) {
   const search = row.description;
   const [isOpen, setIsOpen] = useState(false);
@@ -541,6 +548,14 @@ function QuotationItemRow({
       <MobileCell label="Amount" className="px-3 py-3 text-right align-top font-medium text-gray-900">
         {amount(row).toLocaleString("en-PK")}
       </MobileCell>
+      {vat && (
+        <MobileCell label="VAT rate (%)" className="px-3 py-3 align-top">
+          <input aria-label={`VAT rate for line ${index + 1}`} type="number" inputMode="decimal"
+            min="0" max="100" step="0.001" placeholder="Default" value={row.vat_rate ?? ""}
+            onChange={event => onUpdate(row.id, "vat_rate", event.target.value)}
+            className="w-full min-w-20 rounded-md border border-gray-200 px-2 py-2" />
+        </MobileCell>
+      )}
 
       <MobileCell label="Actions" className="px-3 py-3 align-top">
         <button

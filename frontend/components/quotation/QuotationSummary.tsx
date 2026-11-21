@@ -11,7 +11,8 @@ export default function QuotationSummary({
   options = {},
   fallback = "Rs. ",
 }: Props) {
-  const label = options.tax_mode === "exclusive" ? "Subtotal before tax" : "Total amount";
+  const tax = options.vat_registration_number ? "VAT" : "tax";
+  const label = options.tax_mode === "exclusive" ? `Subtotal before ${tax}` : "Total amount";
   return (
     <div className="flex justify-end">
       <div className="w-full max-w-sm rounded-xl border border-gray-200 bg-gray-50 p-5">

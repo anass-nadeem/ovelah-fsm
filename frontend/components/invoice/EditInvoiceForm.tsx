@@ -11,6 +11,7 @@ import QuotationItemsTable, {
 import QuotationSummary from "@/components/quotation/QuotationSummary";
 import type { DocumentDisplay } from "@/lib/documentDisplay";
 import { useIdentity } from "@/lib/identity";
+import VatInvoiceFields from "./VatInvoiceFields";
 
 type InvoiceItem = {
   id: number;
@@ -19,6 +20,7 @@ type InvoiceItem = {
   qty: number | string;
   uom: string;
   unit_rate: number | string;
+  vat_rate?: number | string | null;
   amount: number | string;
 };
 
@@ -26,6 +28,9 @@ type Invoice = DocumentDisplay & {
   id: number;
   invoice_number: string;
   invoice_date: string;
+  tax_point?: string | null;
+  customer_address?: string | null;
+  status: string;
   customer_name: string;
   branch_name: string;
   assigned_by: string | null;
@@ -50,6 +55,8 @@ export default function EditInvoiceForm({
 
   const [invoiceDate, setInvoiceDate] =
     useState("");
+  const [taxPoint, setTaxPoint] = useState("");
+  const [address, setAddress] = useState("");
 
   const [customerName, setCustomerName] =
     useState("");
@@ -106,6 +113,8 @@ export default function EditInvoiceForm({
       setInvoice(data);
 
       setInvoiceDate(data.invoice_date);
+      setTaxPoint(data.tax_point ?? "");
+      setAddress(data.customer_address ?? "");
       setCustomerName(data.customer_name);
       setBranchName(data.branch_name);
       setAssignedBy(data.assigned_by || "");
@@ -122,6 +131,7 @@ export default function EditInvoiceForm({
           qty: Number(item.qty),
           uom: item.uom,
           unit_rate: Number(item.unit_rate),
+          vat_rate: item.vat_rate == null ? "" : String(Number(item.vat_rate)),
         }))
       );
     }).catch((error) => {
@@ -185,6 +195,7 @@ export default function EditInvoiceForm({
           },
           body: JSON.stringify({
             invoice_date: invoiceDate,
+            ...(invoice?.vat_registration_number && {tax_point: taxPoint, customer_address: address.trim()}),
 
             customer_name: customerName,
             branch_name: branchName,
@@ -208,6 +219,7 @@ export default function EditInvoiceForm({
               uom: row.uom,
               unit_rate:
                 row.unit_rate,
+              vat_rate: row.vat_rate || null,
             })),
           }),
         }
@@ -267,6 +279,10 @@ export default function EditInvoiceForm({
         </div>
       </div>
     );
+  }
+
+  if (invoice.vat_registration_number && invoice.status !== "Draft") {
+    return <p className="p-6" role="status">This VAT invoice has been issued. <a className="underline" href={`/invoices/${invoiceId}`}>View invoice</a></p>;
   }
 
   return (
@@ -389,11 +405,18 @@ export default function EditInvoiceForm({
           </Field>
         </div>
 
+        {invoice.vat_registration_number && (
+          <div className="mt-5">
+            <VatInvoiceFields taxPoint={taxPoint} address={address}
+              setTaxPoint={setTaxPoint} setAddress={setAddress} />
+          </div>
+        )}
         <div className="my-8 border-t border-gray-200" />
 
         <QuotationItemsTable
           rows={rows}
           onChange={setRows}
+          vat={Boolean(invoice.vat_registration_number)}
           title="Invoice Items"
           subtitle="Search an existing item or enter a manual item."
         />
@@ -427,7 +450,7 @@ export default function EditInvoiceForm({
           <button
             type="button"
             onClick={saveChanges}
-            disabled={saving}
+            disabled={saving || Boolean(invoice.vat_registration_number && (!taxPoint || !address.trim()))}
             className="rounded-lg bg-gray-900 px-6 py-3 text-sm font-medium text-white hover:bg-gray-800 disabled:cursor-not-allowed disabled:opacity-50"
           >
             {saving

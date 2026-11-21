@@ -110,7 +110,8 @@ def me(response: Response, identity=Depends(require_auth)):
                 company_id=identity.id,company_code=identity.code,company_name=name,
                 active=True,permissions=sorted(PERMISSIONS[identity.role]),
                 brand_logo=bool(logo_key), primary_colour=options.get("primary_colour"),
-                secondary_colour=options.get("secondary_colour"), currency=options.get("currency"))
+                secondary_colour=options.get("secondary_colour"), currency=options.get("currency"),
+                time_zone=options.get("time_zone"))
 
 
 @router.get("/branding/logo")

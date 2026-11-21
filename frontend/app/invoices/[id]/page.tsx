@@ -31,6 +31,8 @@ type Invoice = DocumentDisplay & {
   quotation_id: number;
   invoice_number: string;
   invoice_date: string;
+  tax_point?: string | null;
+  customer_address?: string | null;
   customer_name: string;
   branch_name: string;
   assigned_by: string | null;
@@ -202,6 +204,7 @@ export default function InvoiceDetailPage() {
               Download Receiving
             </button>
 
+            {(!invoice.vat_registration_number || invoice.status === "Draft") && <>
             <button
               type="button"
               onClick={() =>
@@ -220,6 +223,7 @@ export default function InvoiceDetailPage() {
               label={`invoice #${invoice.invoice_number}`}
               redirectTo="/invoices"
             />
+            </>}
           </div>
         </div>
 
@@ -277,6 +281,8 @@ export default function InvoiceDetailPage() {
               label="Invoice Date"
               value={documentDate(invoice.invoice_date, invoice)}
             />
+            {invoice.tax_point && <Info label="VAT tax point" value={documentDate(invoice.tax_point, invoice)} />}
+            {invoice.customer_address && <Info label="Customer billing address" value={invoice.customer_address} />}
 
             <Info
               label="PR Number"

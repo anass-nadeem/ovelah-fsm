@@ -1,6 +1,7 @@
 "use client";
 
 import { API_URL } from "@/lib/api";
+import { companyToday } from "@/lib/documentDisplay";
 
 import MobileCell from "@/components/shared/MobileCell";
 
@@ -45,7 +46,7 @@ export default function CreditsPage() {
   const [submitting, setSubmitting] = useState(false);
   const [formError, setFormError] = useState("");
 
-  const today = new Date().toISOString().split("T")[0];
+  const today = companyToday(identity?.time_zone);
   const [direction, setDirection] = useState<"Payable" | "Receivable">(
     "Payable"
   );

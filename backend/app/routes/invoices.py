@@ -1,18 +1,15 @@
-from decimal import Decimal
-
 from fastapi import APIRouter, Depends, HTTPException
 from fastapi.responses import Response, StreamingResponse
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session, selectinload
 
-from app.models.invoice import Invoice
-
-from app.database import get_db
+from app.database import begin_write, get_db
 from app.models.invoice import Invoice, InvoiceItem
 from app.models.quotation import Quotation
 from app.services.pdf_service import generate_invoice_pdf, generate_receiving_pdf, build_invoice_filename
-from app.services.document_settings import calculate_total, line_amount
+from app.services.document_settings import calculate_total, line_amount, vat_rate_for_input
+from app.services.numbering_service import next_number
 
 from app.schemas.invoice import (
     InvoiceCreate,
@@ -46,6 +43,28 @@ def invoice_number_from_reference(reference_number: str) -> str:
     return reference_number.rsplit("/", 1)[-1].strip()
 
 
+def vat_invoice_snapshot(snapshot, details):
+    if not (snapshot or {}).get("vat_registration_number"):
+        return snapshot
+    address = (details.customer_address or "").strip() if "customer_address" in details.model_fields_set else snapshot.get("customer_address")
+    point = (details.tax_point.isoformat() if details.tax_point else None) if "tax_point" in details.model_fields_set else snapshot.get("tax_point")
+    if not point or not address:
+        raise HTTPException(422, "Enter the VAT tax point and customer's billing address.")
+    return {**snapshot, "tax_point": point, "customer_address": address}
+
+
+def reserve_vat_number(db, snapshot):
+    prefix = snapshot.get("invoice_prefix") or "VAT"
+    while True:
+        value = f"{prefix}-{next_number(db, 'vat-invoice', 0):06d}"
+        if db.scalar(select(Invoice.id).where(Invoice.invoice_number == value)) is None:
+            return value
+
+
+def issued_vat_invoice(invoice):
+    return invoice.vat_registration_number and invoice.status != "Draft"
+
+
 # ---------------------------------------------------------
 # CREATE INVOICE (from an Approved quotation)
 # ---------------------------------------------------------
@@ -58,6 +77,7 @@ def create_invoice(
     invoice_data: InvoiceCreate,
     db: Session = Depends(get_db),
 ):
+    begin_write(db, db.info["company_id"])
     quotation = db.scalar(
         select(Quotation)
         .options(selectinload(Quotation.items))
@@ -89,12 +109,14 @@ def create_invoice(
             detail="This quotation has already been invoiced.",
         )
 
-    invoice_number = invoice_number_from_reference(
-        quotation.reference_number
-    )
-    snapshot = quotation.document_snapshot or {}
-    if invoice_prefix := snapshot.get("invoice_prefix"):
-        invoice_number = f"{invoice_prefix}-{invoice_number}"
+    document_snapshot = vat_invoice_snapshot(quotation.document_snapshot, invoice_data)
+    snapshot = document_snapshot or {}
+    if snapshot.get("vat_registration_number"):
+        invoice_number = reserve_vat_number(db, snapshot)
+    else:
+        invoice_number = invoice_number_from_reference(quotation.reference_number)
+        if invoice_prefix := snapshot.get("invoice_prefix"):
+            invoice_number = f"{invoice_prefix}-{invoice_number}"
 
     conflicting_invoice = db.scalar(
         select(Invoice).where(Invoice.invoice_number == invoice_number)
@@ -129,7 +151,7 @@ def create_invoice(
         subject=quotation.subject,
         total_amount=quotation.total_amount,
         payment_terms=snapshot.get("invoice_payment_terms") or quotation.payment_terms,
-        document_snapshot=quotation.document_snapshot,
+        document_snapshot=document_snapshot,
         status="Draft",
     )
 
@@ -142,6 +164,7 @@ def create_invoice(
                 uom=item.uom,
                 unit_rate=item.unit_rate,
                 amount=item.amount,
+                vat_rate=item.vat_rate,
             )
         )
 
@@ -275,6 +298,7 @@ def update_invoice_status(
     status_data: InvoiceStatusUpdate,
     db: Session = Depends(get_db),
 ):
+    begin_write(db, db.info["company_id"])
     invoice = db.scalar(
         select(Invoice)
         .options(selectinload(Invoice.items))
@@ -287,6 +311,8 @@ def update_invoice_status(
             detail="Invoice not found",
         )
 
+    if issued_vat_invoice(invoice) and status_data.status.value == "Draft":
+        raise HTTPException(409, "An issued VAT invoice cannot return to draft.")
     invoice.status = status_data.status.value
 
     db.commit()
@@ -384,6 +410,7 @@ def update_invoice(
     invoice_data: InvoiceUpdate,
     db: Session = Depends(get_db),
 ):
+    begin_write(db, db.info["company_id"])
     invoice = db.scalar(
         select(Invoice)
         .options(selectinload(Invoice.items))
@@ -396,6 +423,9 @@ def update_invoice(
             detail="Invoice not found",
         )
 
+    if issued_vat_invoice(invoice):
+        raise HTTPException(409, "An issued VAT invoice is retained as issued.")
+    snapshot = vat_invoice_snapshot(invoice.document_snapshot, invoice_data)
     invoice.invoice_date = invoice_data.invoice_date
     invoice.customer_name = invoice_data.customer_name
     invoice.branch_name = invoice_data.branch_name
@@ -407,11 +437,8 @@ def update_invoice(
     # Replace items wholesale, same approach as quotation edits.
     invoice.items.clear()
 
-    total = Decimal("0.00")
-
     for index, item_data in enumerate(invoice_data.items, start=1):
-        amount = line_amount(item_data.qty, item_data.unit_rate, invoice.document_snapshot)
-        total += amount
+        amount = line_amount(item_data.qty, item_data.unit_rate, snapshot)
 
         invoice.items.append(
             InvoiceItem(
@@ -421,10 +448,11 @@ def update_invoice(
                 uom=item_data.uom,
                 unit_rate=item_data.unit_rate,
                 amount=amount,
+                vat_rate=vat_rate_for_input(item_data, snapshot),
             )
         )
 
-    invoice.total_amount, invoice.document_snapshot = calculate_total(total, invoice.document_snapshot)
+    invoice.total_amount, invoice.document_snapshot = calculate_total(invoice.items, snapshot)
 
     db.commit()
     db.refresh(invoice, attribute_names=["items"])
@@ -443,6 +471,7 @@ def delete_invoice(
     invoice_id: int,
     db: Session = Depends(get_db),
 ):
+    begin_write(db, db.info["company_id"])
     invoice = db.get(Invoice, invoice_id)
  
     if not invoice:
@@ -451,6 +480,9 @@ def delete_invoice(
             detail="Invoice not found",
         )
  
+    if issued_vat_invoice(invoice):
+        raise HTTPException(409, "An issued VAT invoice is retained as issued.")
+
     # Put the quotation back to "Approved" so it's clear a new
     # invoice can be generated from it again - otherwise it would
     # be stuck showing "Invoiced" with no actual invoice behind it.

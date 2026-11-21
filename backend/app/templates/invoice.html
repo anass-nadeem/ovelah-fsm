@@ -201,6 +201,10 @@
         <h2>{{ company_name }}</h2>
     {% endif %}
     {% if address or phone or email %}<div>{{ [address, phone, email] | select | join(" · ") }}</div>{% endif %}
+    {% if vat_registration_number %}
+    {% if header_logo_uri %}<div>{{ company_name }}</div>{% endif %}
+    <div>VAT registration number {{ vat_registration_number }}</div>
+    {% endif %}
 
     {% if ntn_number %}<div class="ntn-line">NTN Number&nbsp;&nbsp;&nbsp;&nbsp;: {{ ntn_number }}</div>{% endif %}
 
@@ -210,12 +214,14 @@
         <tr>
             <td class="left-col">
                 <div class="info-row"><span class="label narrow">Customer Name</span>: {{ customer_name }}</div>
+                {% if customer_address %}<div class="info-row" style="white-space: pre-line;">{{ customer_address }}</div>{% endif %}
                 <div class="info-row"><span class="label narrow">Branch</span>: {{ branch_name }}</div>
                 <div class="info-row"><span class="label narrow">Assigned By</span>: {{ assigned_by or "—" }}</div>
             </td>
             <td>
                 <div class="info-row"><span class="label wide">{{ document_number_label }}</span>: {{ document_number }}</div>
-                <div class="info-row"><span class="label wide">Date</span>: </div>
+                <div class="info-row"><span class="label wide">Date</span>: {% if vat_registration_number %}{{ document_date }}{% endif %}</div>
+                {% if tax_point %}<div class="info-row"><span class="label wide">Tax point</span>: {{ tax_point }}</div>{% endif %}
                                 {% if show_pr_number %}
                 <div class="info-row"><span class="label wide">PR Number</span>: {{ pr_number or "—" }}</div>
                 {% endif %}
@@ -232,8 +238,9 @@
                 <th>Description</th>
                 <th style="width: 14mm;">Qty</th>
                 <th style="width: 16mm;">UOM</th>
-                <th style="width: 32mm;">Unit Amount</th>
-                <th style="width: 32mm;">Total Amount</th>
+                {% if vat_registration_number %}<th style="width: 15mm;">VAT rate</th>{% endif %}
+                <th style="width: 32mm;">{{ "Unit ex VAT" if vat_registration_number else "Unit Amount" }}</th>
+                <th style="width: 32mm;">{{ "Line ex VAT" if vat_registration_number else "Total Amount" }}</th>
             </tr>
         </thead>
         <tbody>
@@ -243,16 +250,17 @@
                 <td>{{ item.description }}</td>
                 <td class="qty">{{ item.qty_display }}</td>
                 <td class="uom">{{ item.uom }}</td>
+                {% if vat_registration_number %}<td class="amount">{{ item.vat_rate_display }}</td>{% endif %}
                 <td class="amount">{{ item.unit_rate_display }}</td>
                 <td class="amount">{{ item.amount_display }}</td>
             </tr>
             {% endfor %}
             {% if net_amount_display %}
-            <tr><td colspan="5">Net amount</td><td class="amount">{{ net_amount_display }}</td></tr>
-            <tr><td colspan="5">{{ tax_description }}</td><td class="amount">{{ tax_amount_display }}</td></tr>
+            <tr><td colspan="{{ 6 if vat_registration_number else 5 }}">Net amount</td><td class="amount">{{ net_amount_display }}</td></tr>
+            <tr><td colspan="{{ 6 if vat_registration_number else 5 }}">{{ tax_description }}</td><td class="amount">{{ tax_amount_display }}</td></tr>
             {% endif %}
             <tr class="total-row">
-                <td class="total-label" colspan="5">Total Amount</td>
+                <td class="total-label" colspan="{{ 6 if vat_registration_number else 5 }}">Total Amount</td>
                 <td class="amount">{{ total_amount_display }}</td>
             </tr>
         </tbody>

@@ -273,6 +273,8 @@ export default function QuotationDetailPage() {
             <QuotationStatusActions
               quotationId={quotation.id}
               currentStatus={quotation.status}
+              vatInvoice={Boolean(quotation.vat_registration_number)}
+              timeZone={quotation.time_zone}
               onStatusChanged={(newStatus) =>
                 setQuotation((previous) =>
                   previous

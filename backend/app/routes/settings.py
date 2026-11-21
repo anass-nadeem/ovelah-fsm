@@ -97,12 +97,17 @@ def update_settings(
         existing = (settings.document_settings or {}).get("currency") or legacy_currency
         if updated.tax_mode != "none" and not (updated.currency or legacy_currency):
             raise HTTPException(422, "Set a document currency before enabling tax.")
+        if updated.vat_registration_number and (updated.currency != "GBP" or updated.tax_mode == "none"):
+            raise HTTPException(422, "UK VAT invoices require GBP and inclusive or exclusive tax.")
         if (updated.currency or legacy_currency) != existing and any(
             db.scalar(select(model.id).limit(1)) is not None
             for model in (Quotation, Invoice, Credit, Expense, Asset, Item)
         ):
             raise HTTPException(409, "Currency is fixed once the company has priced or financial records.")
         settings.document_settings = updated.model_dump(mode="json", exclude_none=True)
+
+    if (settings.document_settings or {}).get("vat_registration_number") and not update_data.get("address", settings.address):
+        raise HTTPException(422, "Set the supplier's registered address for UK VAT invoices.")
 
     if any(getattr(settings, field) != value for field, value in update_data.items()):
         settings.custom_branding = True

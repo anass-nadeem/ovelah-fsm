@@ -1,8 +1,9 @@
 from decimal import Decimal
 from typing import Annotated, Literal
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from app.schemas.tenant import TenantInput
-from pydantic import BaseModel, ConfigDict, Field, StringConstraints, model_validator
+from pydantic import BaseModel, ConfigDict, Field, StringConstraints, field_validator, model_validator
 
 Colour = Annotated[str, StringConstraints(pattern=r"^#[0-9a-fA-F]{6}$")]
 Prefix = Annotated[str, StringConstraints(pattern=r"^[A-Z0-9][A-Z0-9-]{0,15}$")]
@@ -16,6 +17,8 @@ class DocumentSettings(BaseModel):
     currency: str | None = Field(default=None, pattern=r"^[A-Z]{3}$")
     date_format: Literal["dmy", "mdy", "iso"] | None = None
     locale: Literal["en-PK", "en-GB", "en-US", "de-DE", "fr-FR"] | None = None
+    time_zone: str | None = Field(default=None, min_length=1, max_length=80)
+    vat_registration_number: str | None = Field(default=None, min_length=1, max_length=40)
     tax_mode: Literal["none", "inclusive", "exclusive"] = "none"
     tax_rate: Decimal = Field(default=Decimal(0), ge=0, le=100, decimal_places=3)
     tax_label: str = Field(default="Tax", min_length=1, max_length=32)
@@ -25,6 +28,16 @@ class DocumentSettings(BaseModel):
     invoice_payment_terms: str | None = Field(default=None, max_length=300)
     quote_validity: str | None = Field(default=None, max_length=100)
     job_completion: str | None = Field(default=None, max_length=200)
+
+    @field_validator("time_zone")
+    @classmethod
+    def validate_zone(cls, value):
+        if value is not None:
+            try:
+                ZoneInfo(value)
+            except (ZoneInfoNotFoundError, ValueError):
+                raise ValueError("Use an IANA time zone such as Europe/London.") from None
+        return value
 
 class CompanySettingsUpdate(TenantInput):
     model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)

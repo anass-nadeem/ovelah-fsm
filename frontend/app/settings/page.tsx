@@ -25,6 +25,8 @@ const documentFields = [
   ["secondary_colour", "Secondary colour (#RRGGBB)", 7, "#[0-9a-fA-F]{6}"],
   ["signatory", "Authorized signatory", 150],
   ["currency", "Currency code", 3, "[A-Z]{3}"],
+  ["time_zone", "Company time zone (e.g. Europe/London)", 80],
+  ["vat_registration_number", "UK VAT registration number", 40],
   ["tax_label", "Tax label", 32],
   ["quote_prefix", "Quotation prefix", 16, "[A-Z0-9][A-Z0-9-]{0,15}"],
   ["invoice_prefix", "Invoice prefix", 16, "[A-Z0-9][A-Z0-9-]{0,15}"],

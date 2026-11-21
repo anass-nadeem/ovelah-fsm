@@ -149,6 +149,7 @@ class Quotation(DocumentPresentation, CompanyOwned, Base):
     
 class QuotationItem(CompanyOwned, Base):
     __tablename__ = "quotation_items"
+    vat_rate: Mapped[Decimal | None] = mapped_column(Numeric(6, 3))
 
     id: Mapped[int] = mapped_column(primary_key=True, index=True)
 

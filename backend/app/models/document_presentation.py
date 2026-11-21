@@ -33,3 +33,11 @@ class DocumentPresentation:
     @property
     def tax_mode(self) -> str:
         return (self.document_snapshot or {}).get("tax_mode", "none")
+
+    @property
+    def time_zone(self) -> str | None:
+        return (self.document_snapshot or {}).get("time_zone")
+
+    @property
+    def vat_registration_number(self) -> str | None:
+        return (self.document_snapshot or {}).get("vat_registration_number")

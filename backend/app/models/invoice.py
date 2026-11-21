@@ -14,6 +14,15 @@ class Invoice(DocumentPresentation, CompanyOwned, Base):
 
     document_snapshot: Mapped[dict | None] = mapped_column(JSON)
 
+    @property
+    def tax_point(self) -> date | None:
+        value = (self.document_snapshot or {}).get("tax_point")
+        return date.fromisoformat(value) if value else None
+
+    @property
+    def customer_address(self) -> str | None:
+        return (self.document_snapshot or {}).get("customer_address")
+
     id: Mapped[int] = mapped_column(primary_key=True, index=True)
 
     quotation_id: Mapped[int] = mapped_column(
@@ -109,6 +118,7 @@ class Invoice(DocumentPresentation, CompanyOwned, Base):
 
 class InvoiceItem(CompanyOwned, Base):
     __tablename__ = "invoice_items"
+    vat_rate: Mapped[Decimal | None] = mapped_column(Numeric(6, 3))
 
     id: Mapped[int] = mapped_column(primary_key=True, index=True)
 
