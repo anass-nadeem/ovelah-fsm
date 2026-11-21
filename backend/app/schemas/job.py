@@ -1,16 +1,17 @@
+from app.schemas.tenant import TenantInput
 from datetime import date, datetime
 
 from pydantic import BaseModel, ConfigDict
 
 
-class JobCreate(BaseModel):
+class JobCreate(TenantInput):
     branch_id: int
     complaint_date: date | None = None
     complaint_description: str | None = None
     pr_number: str | None = None
 
 
-class JobUpdate(BaseModel):
+class JobUpdate(TenantInput):
     complaint_date: date | None = None
     complaint_description: str | None = None
     status: str | None = None

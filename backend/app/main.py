@@ -1,11 +1,15 @@
 
 from fastapi import Depends, FastAPI
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import JSONResponse
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.database import Base, engine
 from app.auth import require_auth
 
 from app.routes.auth import router as auth_router
+from app.routes.accounts import router as accounts_router
+from app.routes.job_files import router as job_files_router
 from app.routes.items import router as items_router
 from app.routes.customers import router as customers_router
 from app.routes.branches import router as branches_router
@@ -45,6 +49,13 @@ app = FastAPI(
 )
 
 
+@app.exception_handler(RequestValidationError)
+async def invalid_request(request, error):
+    # Pydantic's default error includes rejected input, which can contain passwords and one-time codes.
+    issues = [{"loc":e["loc"], "type":e["type"], "msg":"Invalid value."} for e in error.errors()]
+    return JSONResponse(status_code=422, content={"detail":issues})
+
+
 # ---------------------------------------------------------
 # CORS
 # ---------------------------------------------------------
@@ -78,6 +89,8 @@ app.add_middleware(
 # ---------------------------------------------------------
 
 app.include_router(auth_router)
+app.include_router(accounts_router)
+app.include_router(job_files_router)
 
 protected = [Depends(require_auth)]
 

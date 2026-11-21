@@ -1,3 +1,4 @@
+from app.schemas.tenant import TenantInput
 from datetime import date, datetime
 from decimal import Decimal
 
@@ -13,10 +14,10 @@ class QuotationStatus(str, Enum):
     INVOICED = "Invoiced"
 
 
-class QuotationStatusUpdate(BaseModel):
+class QuotationStatusUpdate(TenantInput):
     status: QuotationStatus
     
-class QuotationItemCreate(BaseModel):
+class QuotationItemCreate(TenantInput):
     item_id: int | None = None
     description: str
     qty: Decimal
@@ -24,7 +25,7 @@ class QuotationItemCreate(BaseModel):
     unit_rate: Decimal
 
 
-class QuotationItemUpdate(BaseModel):
+class QuotationItemUpdate(TenantInput):
     item_id: int | None = None
     description: str
     qty: Decimal
@@ -32,7 +33,7 @@ class QuotationItemUpdate(BaseModel):
     unit_rate: Decimal
 
 
-class QuotationCreate(BaseModel):
+class QuotationCreate(TenantInput):
     job_id: int | None = None
 
     quotation_date: date
@@ -57,7 +58,7 @@ class QuotationCreate(BaseModel):
     job_completion: str = "within 2-3 working days."
 
 
-class QuotationUpdate(BaseModel):
+class QuotationUpdate(TenantInput):
     quotation_date: date
     ntn_number: str | None = None
     pr_number: str | None = None

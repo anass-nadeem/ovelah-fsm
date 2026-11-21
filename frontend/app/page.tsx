@@ -49,20 +49,12 @@ export default function HomePage() {
   const [error, setError] = useState("");
 
   useEffect(() => {
-    loadData();
-  }, []);
-
-  async function loadData() {
-    try {
-      setLoading(true);
-      setError("");
-
-      const [quotationsRes, invoicesRes, jobsRes] = await Promise.all([
-        fetch(`${API_URL}/quotations/`),
-        fetch(`${API_URL}/invoices/`),
-        fetch(`${API_URL}/jobs/`),
-      ]);
-
+    const controller = new AbortController();
+    Promise.all([
+        fetch(`${API_URL}/quotations/`, {signal: controller.signal}),
+        fetch(`${API_URL}/invoices/`, {signal: controller.signal}),
+        fetch(`${API_URL}/jobs/`, {signal: controller.signal}),
+      ]).then(async ([quotationsRes, invoicesRes, jobsRes]) => {
       if (!quotationsRes.ok || !invoicesRes.ok || !jobsRes.ok) {
         throw new Error("Failed to load dashboard data.");
       }
@@ -70,16 +62,18 @@ export default function HomePage() {
       setQuotations(await quotationsRes.json());
       setInvoices(await invoicesRes.json());
       setJobs(await jobsRes.json());
-    } catch (err) {
+    }).catch((err) => {
+      if (controller.signal.aborted) return;
       setError(
         err instanceof Error
           ? err.message
           : "Failed to load dashboard data."
       );
-    } finally {
-      setLoading(false);
-    }
-  }
+    }).finally(() => {
+      if (!controller.signal.aborted) setLoading(false);
+    });
+    return () => controller.abort();
+  }, []);
 
   // "Sent" = Submitted, awaiting a decision. "Pending" here means
   // still sitting in Draft - created but not yet sent out.

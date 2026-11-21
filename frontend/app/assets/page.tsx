@@ -47,29 +47,23 @@ export default function AssetsPage() {
   const [notes, setNotes] = useState("");
 
   useEffect(() => {
-    loadAssets();
-  }, []);
-
-  async function loadAssets() {
-    try {
-      setLoading(true);
-      setError("");
-
-      const response = await fetch(`${API_URL}/assets/`);
-
+    const controller = new AbortController();
+    fetch(`${API_URL}/assets/`, {signal: controller.signal}).then(async (response) => {
       if (!response.ok) {
         throw new Error("Failed to load assets.");
       }
 
       setAssets(await response.json());
-    } catch (err) {
+    }).catch((err) => {
+      if (controller.signal.aborted) return;
       setError(
         err instanceof Error ? err.message : "Failed to load assets."
       );
-    } finally {
-      setLoading(false);
-    }
-  }
+    }).finally(() => {
+      if (!controller.signal.aborted) setLoading(false);
+    });
+    return () => controller.abort();
+  }, []);
 
   const filteredAssets = useMemo(() => {
     if (typeFilter === "All") return assets;

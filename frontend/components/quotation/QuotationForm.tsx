@@ -129,7 +129,6 @@ export default function QuotationForm() {
     }
 
     prefillFromJob();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [jobId]);
 
   const total = useMemo(() => {

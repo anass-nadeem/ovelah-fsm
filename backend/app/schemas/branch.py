@@ -1,14 +1,15 @@
+from app.schemas.tenant import TenantInput
 from pydantic import BaseModel, ConfigDict
 
 
-class BranchCreate(BaseModel):
+class BranchCreate(TenantInput):
     customer_id: int
     name: str
     address: str | None = None
     site_id: str | None = None
 
 
-class BranchUpdate(BaseModel):
+class BranchUpdate(TenantInput):
     name: str | None = None
     address: str | None = None
     site_id: str | None = None

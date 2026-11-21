@@ -117,18 +117,8 @@ export default function EditQuotationForm({
   }, [rows]);
 
   useEffect(() => {
-    loadQuotation();
-  }, [quotationId]);
-
-  async function loadQuotation() {
-    try {
-      setLoading(true);
-      setError("");
-
-      const response = await fetch(
-        `${API_URL}/quotations/${quotationId}`
-      );
-
+    const controller = new AbortController();
+    fetch(`${API_URL}/quotations/${quotationId}`, {signal: controller.signal}).then(async (response) => {
       if (!response.ok) {
         throw new Error(
           response.status === 404
@@ -178,7 +168,8 @@ export default function EditQuotationForm({
           unit_rate: Number(item.unit_rate),
         }))
       );
-    } catch (error) {
+    }).catch((error) => {
+      if (controller.signal.aborted) return;
       console.error(error);
 
       setError(
@@ -186,10 +177,11 @@ export default function EditQuotationForm({
           ? error.message
           : "Failed to load quotation."
       );
-    } finally {
-      setLoading(false);
-    }
-  }
+    }).finally(() => {
+      if (!controller.signal.aborted) setLoading(false);
+    });
+    return () => controller.abort();
+  }, [quotationId]);
 
   async function saveChanges() {
     setError("");
@@ -428,7 +420,7 @@ export default function EditQuotationForm({
 
             <p className="mt-1 text-sm text-gray-500">
               Describe what you changed and why. This will
-              be permanently recorded in the quotation's
+              be permanently recorded in the quotation&apos;s
               revision history.
             </p>
           </div>

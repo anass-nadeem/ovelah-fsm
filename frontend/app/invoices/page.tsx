@@ -45,16 +45,8 @@ function InvoicesPageContent() {
   );
 
   useEffect(() => {
-    loadInvoices();
-  }, []);
-
-  async function loadInvoices() {
-    try {
-      setLoading(true);
-      setError("");
-
-      const response = await fetch(`${API_URL}/invoices/`);
-
+    const controller = new AbortController();
+    fetch(`${API_URL}/invoices/`, {signal: controller.signal}).then(async (response) => {
       if (!response.ok) {
         throw new Error("Failed to load invoices.");
       }
@@ -62,7 +54,8 @@ function InvoicesPageContent() {
       const data = await response.json();
 
       setInvoices(data);
-    } catch (error) {
+    }).catch((error) => {
+      if (controller.signal.aborted) return;
       console.error("Failed to load invoices:", error);
 
       setError(
@@ -70,10 +63,11 @@ function InvoicesPageContent() {
           ? error.message
           : "Failed to load invoices."
       );
-    } finally {
-      setLoading(false);
-    }
-  }
+    }).finally(() => {
+      if (!controller.signal.aborted) setLoading(false);
+    });
+    return () => controller.abort();
+  }, []);
 
   const filteredInvoices = useMemo(() => {
     const query = search.trim().toLowerCase();

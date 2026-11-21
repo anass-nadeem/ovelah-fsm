@@ -1,7 +1,8 @@
+from app.schemas.tenant import TenantInput
 from pydantic import BaseModel, ConfigDict
 
 
-class CompanySettingsUpdate(BaseModel):
+class CompanySettingsUpdate(TenantInput):
     company_name: str | None = None
     ntn_number: str | None = None
     address: str | None = None

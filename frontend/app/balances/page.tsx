@@ -25,29 +25,23 @@ export default function BalancesPage() {
   const [error, setError] = useState("");
 
   useEffect(() => {
-    loadBalances();
-  }, []);
-
-  async function loadBalances() {
-    try {
-      setLoading(true);
-      setError("");
-
-      const response = await fetch(`${API_URL}/balances/customers`);
-
+    const controller = new AbortController();
+    fetch(`${API_URL}/balances/customers`, {signal: controller.signal}).then(async (response) => {
       if (!response.ok) {
         throw new Error("Failed to load balances.");
       }
 
       setBalances(await response.json());
-    } catch (err) {
+    }).catch((err) => {
+      if (controller.signal.aborted) return;
       setError(
         err instanceof Error ? err.message : "Failed to load balances."
       );
-    } finally {
-      setLoading(false);
-    }
-  }
+    }).finally(() => {
+      if (!controller.signal.aborted) setLoading(false);
+    });
+    return () => controller.abort();
+  }, []);
 
   const totalOwedToUs = balances.reduce(
     (sum, b) => sum + Math.max(0, Number(b.net_balance || 0)),

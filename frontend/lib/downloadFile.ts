@@ -1,38 +1,27 @@
-
 import { getToken } from "@/lib/auth";
 
-/**
- * Opens a same-app API file (a PDF) in a new tab for preview - same
- * experience as a plain <a target="_blank"> link, but with the
- * login token attached so the backend allows it.
- *
- * A raw link click can't carry a custom Authorization header, so
- * this attaches the token as a "?token=..." query parameter
- * instead (the backend's require_auth accepts either). Deliberately
- * NOT using fetch()+blob here: a blob URL has no real filename
- * attached to it, so if the person then saves the PDF from within
- * the preview tab, the browser falls back to a random ID instead of
- * the proper generated name. Navigating directly to the real URL
- * means the browser loads the actual HTTP response - correct
- * filename, correct headers, exactly like it worked before login
- * was added.
- */
 export function openFile(url: string): void {
+  const path = new URL(url).pathname;
   const token = getToken();
-
-  const separator = url.includes("?") ? "&" : "?";
-
-  const finalUrl = token
-    ? `${url}${separator}token=${encodeURIComponent(token)}`
-    : url;
-
-  const newTab = window.open(finalUrl, "_blank");
-
-  if (!newTab) {
-    window.alert(
-      "Your browser blocked the popup. Please allow popups for this site and try again."
-    );
+  if (!token) {
+    window.open("/api/staff" + path, "_blank", "noopener");
+    return;
   }
+  const form = document.createElement("form");
+  form.method = "post";
+  form.target = "_blank";
+  form.action = "/api/preview";
+  form.rel = "noopener";
+  for (const [name,value] of Object.entries({path,token})) {
+    const field = document.createElement("input");
+    field.type = "hidden";
+    field.name = name;
+    field.value = value;
+    form.append(field);
+  }
+  document.body.append(form);
+  form.submit();
+  form.remove();
 }
 /**
  * Reliably triggers a real "save file" download for a same-app API

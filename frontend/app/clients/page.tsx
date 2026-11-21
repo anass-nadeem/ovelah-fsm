@@ -32,29 +32,23 @@ export default function CustomersPage() {
   const [deletingId, setDeletingId] = useState<number | null>(null);
 
   useEffect(() => {
-    loadCustomers();
-  }, []);
-
-  async function loadCustomers() {
-    try {
-      setLoading(true);
-      setError("");
-
-      const response = await fetch(`${API_URL}/customers/`);
-
+    const controller = new AbortController();
+    fetch(`${API_URL}/customers/`, {signal: controller.signal}).then(async (response) => {
       if (!response.ok) {
         throw new Error("Failed to load clients.");
       }
 
       setCustomers(await response.json());
-    } catch (err) {
+    }).catch((err) => {
+      if (controller.signal.aborted) return;
       setError(
         err instanceof Error ? err.message : "Failed to load clients."
       );
-    } finally {
-      setLoading(false);
-    }
-  }
+    }).finally(() => {
+      if (!controller.signal.aborted) setLoading(false);
+    });
+    return () => controller.abort();
+  }, []);
 
   const filteredCustomers = customers.filter((c) =>
     c.name.toLowerCase().includes(search.trim().toLowerCase())

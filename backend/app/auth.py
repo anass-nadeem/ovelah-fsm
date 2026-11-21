@@ -19,6 +19,11 @@ TOKEN_LIFETIME_SECONDS = 30 * 24 * 60 * 60
 class Identity:
     id: int
     code: str
+    user_id: int | None = None
+    role: str = "legacy"
+    full_name: str | None = None
+    email: str | None = None
+    company_name: str | None = None
 
 
 def password_hash(password, salt):
@@ -66,6 +71,15 @@ def login_token(code, password):
 
 
 def require_auth(authorization: str | None = Header(default=None), token: str | None = Query(default=None)):
+    if authorization and authorization.startswith("Session "):
+        from app.accounts import lookup
+        from app.database import engine
+        with Session(engine) as db:
+            account = lookup(db, authorization[8:], "session")
+            if account:
+                user, company = account
+                return Identity(company.id, company.code, user.id, user.role, user.full_name, user.email, company.name)
+        raise HTTPException(401, "Session expired or revoked.")
     candidate = authorization[7:].strip() if authorization and authorization.startswith("Bearer ") else token
     # Before Phase 2, IES sessions signed only the expiry. Only the IES key accepts that format.
     match = re.fullmatch(r"(?:(\d{1,18})\.)?(\d{1,12})\.([0-9a-f]{64})", candidate or "", flags=re.ASCII)

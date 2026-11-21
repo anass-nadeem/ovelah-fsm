@@ -5,6 +5,8 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 
 import DeleteButton from "@/components/shared/DeleteButton";
+import JobWork from "@/components/JobWork";
+import {useIdentity} from "@/lib/identity";
 
 type Job = {
   id: number;
@@ -42,6 +44,7 @@ const STATUS_STYLES: Record<string, string> = {
 };
 
 export default function JobDetailPage() {
+  const identity = useIdentity();
   const params = useParams();
   const jobId = params.id;
 
@@ -60,16 +63,11 @@ export default function JobDetailPage() {
 
   useEffect(() => {
     if (!jobId) return;
-    loadJob();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [jobId]);
+    const controller = new AbortController();
+    const signal = controller.signal;
 
-  async function loadJob() {
-    try {
-      setLoading(true);
-      setError("");
-
-      const jobRes = await fetch(`${API_URL}/jobs/${jobId}`);
+    async function loadJob() {
+      const jobRes = await fetch(`${API_URL}/jobs/${jobId}`, { signal });
 
       if (!jobRes.ok) {
         throw new Error(
@@ -78,33 +76,39 @@ export default function JobDetailPage() {
       }
 
       const jobData: Job = await jobRes.json();
+      if (signal.aborted) return;
       setJob(jobData);
       setPrDraft(jobData.pr_number || "");
 
       const branchRes = await fetch(
-        `${API_URL}/branches/${jobData.branch_id}`
+        `${API_URL}/branches/${jobData.branch_id}`, { signal }
       );
 
       if (branchRes.ok) {
         const branchData: Branch = await branchRes.json();
+        if (signal.aborted) return;
         setBranch(branchData);
 
         const customerRes = await fetch(
-          `${API_URL}/customers/${branchData.customer_id}`
+          `${API_URL}/customers/${branchData.customer_id}`, { signal }
         );
 
         if (customerRes.ok) {
-          setCustomer(await customerRes.json());
+          const customerData: Customer = await customerRes.json();
+          if (!signal.aborted) setCustomer(customerData);
         }
       }
-    } catch (err) {
+    }
+    loadJob().catch((err) => {
+      if (signal.aborted) return;
       setError(
         err instanceof Error ? err.message : "Failed to load job."
       );
-    } finally {
-      setLoading(false);
-    }
-  }
+    }).finally(() => {
+      if (!signal.aborted) setLoading(false);
+    });
+    return () => controller.abort();
+  }, [jobId]);
 
   async function changeStatus(status: string) {
     if (!job || status === job.status) return;
@@ -212,6 +216,14 @@ export default function JobDetailPage() {
     );
   }
 
+  if (identity?.role === "technician") return <main className="mx-auto max-w-3xl space-y-3 p-6">
+    <Link className="underline" href="/jobs">Assigned jobs</Link>
+    <h1 className="text-2xl font-semibold">{job.job_number}</h1>
+    <p>{customer?.name} · {branch?.name} · {job.status}</p>
+    <p>{job.complaint_description}</p>
+    <JobWork id={job.id} jobStatus={job.status} onProgress={status => setJob({...job, status})} />
+  </main>;
+
   return (
     <main className="min-h-screen bg-gray-50 p-6 md:p-10">
       <div className="mx-auto max-w-4xl space-y-6">
@@ -252,6 +264,7 @@ export default function JobDetailPage() {
           </div>
         </div>
 
+        <JobWork id={job.id} jobStatus={job.status} onProgress={status => setJob({...job, status})} />
         {/* Status */}
         <div className="rounded-xl border border-gray-200 bg-white px-5 py-4 shadow-sm">
           <div className="flex items-center justify-between">

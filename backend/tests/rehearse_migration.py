@@ -36,6 +36,8 @@ def rehearse(source):
             subprocess.run([sys.executable,"create_database.py"], cwd=Path(__file__).resolve().parents[1],
                            env=env,check=True)
         with closing(sqlite3.connect(target)) as copy:
+            if copy.execute("PRAGMA integrity_check").fetchall() != [("ok",)]:
+                raise ValueError("Restored database failed SQLite integrity checks")
             if before != fingerprints(copy, columns):
                 raise ValueError("Original row values differ after upgrade")
             for table in columns.keys()-{"companies"}:

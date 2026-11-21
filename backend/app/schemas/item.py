@@ -1,15 +1,16 @@
+from app.schemas.tenant import TenantInput
 from decimal import Decimal
 
 from pydantic import BaseModel, ConfigDict
 
 
-class ItemCreate(BaseModel):
+class ItemCreate(TenantInput):
     description: str
     uom: str
     default_rate: Decimal | None = None
 
 
-class ItemUpdate(BaseModel):
+class ItemUpdate(TenantInput):
     description: str | None = None
     uom: str | None = None
     default_rate: Decimal | None = None

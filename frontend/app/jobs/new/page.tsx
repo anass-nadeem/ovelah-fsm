@@ -47,7 +47,6 @@ export default function NewJobPage() {
 
   useEffect(() => {
     if (!customerId) {
-      setBranches([]);
       return;
     }
 
@@ -176,7 +175,7 @@ export default function NewJobPage() {
                   {customerId ? "Select branch" : "Select customer first"}
                 </option>
 
-                {branches.map((branch) => (
+                {branches.filter(branch => branch.customer_id === customerId).map((branch) => (
                   <option key={branch.id} value={branch.id}>
                     {branch.name}
                   </option>

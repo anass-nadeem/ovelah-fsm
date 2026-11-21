@@ -36,10 +36,11 @@ export default function LoginPage() {
         );
       }
 
+      const closed = await fetch("/api/staff/auth/staff/logout", {method:"POST"});
+      if (!closed.ok && closed.status !== 401) throw new Error("Could not close the previous staff session.");
       setToken(data.token);
 
-      router.push("/");
-      router.refresh();
+      router.replace("/");
     } catch (err) {
       setError(
         err instanceof Error
@@ -104,6 +105,7 @@ export default function LoginPage() {
             {submitting ? "Signing in..." : "Sign In"}
           </button>
         </form>
+        <a href="/account" className="mt-4 block text-center text-sm underline">Sign in with a staff account</a>
       </div>
     </main>
   );

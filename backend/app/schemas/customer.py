@@ -1,12 +1,13 @@
+from app.schemas.tenant import TenantInput
 from pydantic import BaseModel, ConfigDict
 
 
-class CustomerCreate(BaseModel):
+class CustomerCreate(TenantInput):
     name: str
     requires_pr_number: bool = True
 
 
-class CustomerUpdate(BaseModel):
+class CustomerUpdate(TenantInput):
     name: str | None = None
     requires_pr_number: bool | None = None
 

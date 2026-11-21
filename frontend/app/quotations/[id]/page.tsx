@@ -68,18 +68,8 @@ export default function QuotationDetailPage() {
   useEffect(() => {
     if (!quotationId) return;
 
-    loadQuotation();
-  }, [quotationId]);
-
-  async function loadQuotation() {
-    try {
-      setLoading(true);
-      setError("");
-
-      const quotationResponse = await fetch(
-        `${API_URL}/quotations/${quotationId}`
-      );
-
+    const controller = new AbortController();
+    fetch(`${API_URL}/quotations/${quotationId}`, {signal: controller.signal}).then(async (quotationResponse) => {
       if (!quotationResponse.ok) {
         if (quotationResponse.status === 404) {
           throw new Error("Quotation not found.");
@@ -105,7 +95,8 @@ export default function QuotationDetailPage() {
 
         setRevisions(revisionsData);
       }
-    } catch (error) {
+    }).catch((error) => {
+      if (controller.signal.aborted) return;
       console.error(
         "Failed to load quotation:",
         error
@@ -116,10 +107,11 @@ export default function QuotationDetailPage() {
           ? error.message
           : "Failed to load quotation."
       );
-    } finally {
-      setLoading(false);
-    }
-  }
+    }).finally(() => {
+      if (!controller.signal.aborted) setLoading(false);
+    });
+    return () => controller.abort();
+  }, [quotationId]);
 
   function formatDate(date: string) {
     const parts = date.split("-");

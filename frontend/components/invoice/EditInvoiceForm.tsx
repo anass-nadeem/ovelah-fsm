@@ -87,19 +87,8 @@ export default function EditInvoiceForm({
   }, [rows]);
 
   useEffect(() => {
-    loadInvoice();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [invoiceId]);
-
-  async function loadInvoice() {
-    try {
-      setLoading(true);
-      setError("");
-
-      const response = await fetch(
-        `${API_URL}/invoices/${invoiceId}`
-      );
-
+    const controller = new AbortController();
+    fetch(`${API_URL}/invoices/${invoiceId}`, {signal: controller.signal}).then(async (response) => {
       if (!response.ok) {
         throw new Error(
           response.status === 404
@@ -135,7 +124,8 @@ export default function EditInvoiceForm({
           unit_rate: Number(item.unit_rate),
         }))
       );
-    } catch (error) {
+    }).catch((error) => {
+      if (controller.signal.aborted) return;
       console.error(error);
 
       setError(
@@ -143,10 +133,11 @@ export default function EditInvoiceForm({
           ? error.message
           : "Failed to load invoice."
       );
-    } finally {
-      setLoading(false);
-    }
-  }
+    }).finally(() => {
+      if (!controller.signal.aborted) setLoading(false);
+    });
+    return () => controller.abort();
+  }, [invoiceId]);
 
   async function saveChanges() {
     setError("");

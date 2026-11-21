@@ -94,7 +94,6 @@ export default function QuotationHeader({
     );
 
     if (!customer) {
-      setBranches([]);
       return;
     }
 
@@ -174,7 +173,7 @@ export default function QuotationHeader({
                 ? "Select branch"
                 : "Select customer first"}
             </option>
-            {branches.map((branch) => (
+            {branches.filter(branch => branch.customer_id === selectedCustomer?.id).map((branch) => (
               <option key={branch.id} value={branch.name}>
                 {branch.name}
               </option>

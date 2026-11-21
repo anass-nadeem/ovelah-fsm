@@ -1,3 +1,4 @@
+from app.schemas.tenant import TenantInput
 from datetime import date as date_type
 from decimal import Decimal
 from enum import Enum
@@ -15,7 +16,7 @@ class CreditStatus(str, Enum):
     SETTLED = "Settled"
 
 
-class CreditCreate(BaseModel):
+class CreditCreate(TenantInput):
     direction: CreditDirection
     party_name: str
     amount: Decimal
@@ -23,7 +24,7 @@ class CreditCreate(BaseModel):
     description: str | None = None
 
 
-class CreditUpdate(BaseModel):
+class CreditUpdate(TenantInput):
     party_name: str | None = None
     amount: Decimal | None = None
     date: date_type | None = None

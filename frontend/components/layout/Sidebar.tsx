@@ -3,9 +3,10 @@
 import { useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 
 import { clearToken } from "@/lib/auth";
+import {canOpen, useIdentity} from "@/lib/identity";
 
 type NavItem = {
   label: string;
@@ -180,6 +181,8 @@ function isActive(pathname: string, href: string) {
 }
 
 function SidebarContent() {
+  const router = useRouter();
+  const identity = useIdentity();
   const pathname = usePathname();
 
   return (
@@ -215,7 +218,8 @@ function SidebarContent() {
 
       {/* Nav */}
       <nav className="flex-1 space-y-0.5 px-3">
-        {NAV_ITEMS.map((item) => {
+        {identity?.permissions.includes("users.read") && <Link className="block px-3 py-2 text-white" href="/users">Staff accounts</Link>}
+        {NAV_ITEMS.filter(item => identity && canOpen(identity,item.href)).map((item) => {
           const active = isActive(pathname, item.href);
           const Icon = item.icon;
 
@@ -248,7 +252,7 @@ function SidebarContent() {
       {/* Footer */}
       <div className="border-t border-white/10 px-5 py-4">
         <p className="text-[11px] text-white/35">
-          Infinity Engineering Solutions
+          {identity?.full_name || "Company login"} · {identity?.company_code}
         </p>
         <p className="text-[11px] text-white/35">
           Internal ERP
@@ -256,9 +260,13 @@ function SidebarContent() {
 
         <button
           type="button"
-          onClick={() => {
+          onClick={async () => {
+            if (identity?.user_id) {
+              const response = await fetch("/api/staff/auth/staff/logout",{method:"POST"});
+              if (!response.ok && response.status !== 401) { window.alert("Sign out failed. Please retry."); return; }
+            }
             clearToken();
-            window.location.href = "/login";
+            router.replace("/login");
           }}
           className="mt-3 text-[11px] font-medium text-white/50 hover:text-white/80"
         >
@@ -274,7 +282,7 @@ export default function Sidebar() {
   const pathname = usePathname();
   const [mobileOpen, setMobileOpen] = useState(false);
 
-  if (pathname === "/login") {
+  if (pathname === "/login" || pathname === "/account") {
     return null;
   }
 

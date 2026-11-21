@@ -35,19 +35,11 @@ export default function BranchesPage() {
   const [deletingId, setDeletingId] = useState<number | null>(null);
 
   useEffect(() => {
-    loadAll();
-  }, []);
-
-  async function loadAll() {
-    try {
-      setLoading(true);
-      setError("");
-
-      const [branchesRes, customersRes] = await Promise.all([
-        fetch(`${API_URL}/branches/`),
-        fetch(`${API_URL}/customers/`),
-      ]);
-
+    const controller = new AbortController();
+    Promise.all([
+        fetch(`${API_URL}/branches/`, {signal: controller.signal}),
+        fetch(`${API_URL}/customers/`, {signal: controller.signal}),
+      ]).then(async ([branchesRes, customersRes]) => {
       if (!branchesRes.ok) {
         throw new Error("Failed to load branches.");
       }
@@ -60,17 +52,19 @@ export default function BranchesPage() {
       setBranches(branchesData);
       setCustomers(customersData);
 
-      if (customersData.length > 0 && !customerId) {
-        setCustomerId(String(customersData[0].id));
+      if (customersData.length > 0) {
+        setCustomerId(current => current || String(customersData[0].id));
       }
-    } catch (err) {
+    }).catch((err) => {
+      if (controller.signal.aborted) return;
       setError(
         err instanceof Error ? err.message : "Failed to load branches."
       );
-    } finally {
-      setLoading(false);
-    }
-  }
+    }).finally(() => {
+      if (!controller.signal.aborted) setLoading(false);
+    });
+    return () => controller.abort();
+  }, []);
 
   function customerName(id: number) {
     return customers.find((c) => c.id === id)?.name ?? "—";

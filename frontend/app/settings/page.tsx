@@ -27,16 +27,8 @@ export default function SettingsPage() {
   const [email, setEmail] = useState("");
 
   useEffect(() => {
-    loadSettings();
-  }, []);
-
-  async function loadSettings() {
-    try {
-      setLoading(true);
-      setError("");
-
-      const response = await fetch(`${API_URL}/settings/`);
-
+    const controller = new AbortController();
+    fetch(`${API_URL}/settings/`, {signal: controller.signal}).then(async (response) => {
       if (!response.ok) {
         throw new Error("Failed to load settings.");
       }
@@ -49,14 +41,16 @@ export default function SettingsPage() {
       setAddress(data.address || "");
       setPhone(data.phone || "");
       setEmail(data.email || "");
-    } catch (err) {
+    }).catch((err) => {
+      if (controller.signal.aborted) return;
       setError(
         err instanceof Error ? err.message : "Failed to load settings."
       );
-    } finally {
-      setLoading(false);
-    }
-  }
+    }).finally(() => {
+      if (!controller.signal.aborted) setLoading(false);
+    });
+    return () => controller.abort();
+  }, []);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();

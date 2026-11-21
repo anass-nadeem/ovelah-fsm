@@ -48,16 +48,8 @@ function QuotationsPageContent() {
   );
 
   useEffect(() => {
-    loadQuotations();
-  }, []);
-
-  async function loadQuotations() {
-    try {
-      setLoading(true);
-      setError("");
-
-      const response = await fetch(`${API_URL}/quotations/`);
-
+    const controller = new AbortController();
+    fetch(`${API_URL}/quotations/`, {signal: controller.signal}).then(async (response) => {
       if (!response.ok) {
         throw new Error("Failed to load quotations.");
       }
@@ -65,7 +57,8 @@ function QuotationsPageContent() {
       const data = await response.json();
 
       setQuotations(data);
-    } catch (error) {
+    }).catch((error) => {
+      if (controller.signal.aborted) return;
       console.error("Failed to load quotations:", error);
 
       setError(
@@ -73,10 +66,11 @@ function QuotationsPageContent() {
           ? error.message
           : "Failed to load quotations."
       );
-    } finally {
-      setLoading(false);
-    }
-  }
+    }).finally(() => {
+      if (!controller.signal.aborted) setLoading(false);
+    });
+    return () => controller.abort();
+  }, []);
 
   const filteredQuotations = useMemo(() => {
     const query = search.trim().toLowerCase();

@@ -1,3 +1,4 @@
+from app.schemas.tenant import TenantInput
 from datetime import date, datetime
 from decimal import Decimal
 
@@ -11,11 +12,11 @@ class InvoiceStatus(str, Enum):
     PAID = "Paid"
 
 
-class InvoiceStatusUpdate(BaseModel):
+class InvoiceStatusUpdate(TenantInput):
     status: InvoiceStatus
 
 
-class InvoiceCreate(BaseModel):
+class InvoiceCreate(TenantInput):
     """
     Everything except the invoice date is copied straight from the
     source quotation (customer, branch, PR number, subject, items,
@@ -27,14 +28,14 @@ class InvoiceCreate(BaseModel):
     invoice_date: date
 
 
-class InvoiceItemInput(BaseModel):
+class InvoiceItemInput(TenantInput):
     description: str
     qty: Decimal
     uom: str
     unit_rate: Decimal
 
 
-class InvoiceUpdate(BaseModel):
+class InvoiceUpdate(TenantInput):
     """
     Full edit of an already-created invoice - corrects mistakes made
     when it was generated (wrong date, a typo carried over from the

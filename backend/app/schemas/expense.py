@@ -1,10 +1,11 @@
+from app.schemas.tenant import TenantInput
 from datetime import date as date_type
 from decimal import Decimal
 
 from pydantic import BaseModel, ConfigDict
 
 
-class ExpenseCreate(BaseModel):
+class ExpenseCreate(TenantInput):
     date: date_type
     category: str
     description: str | None = None
@@ -12,7 +13,7 @@ class ExpenseCreate(BaseModel):
     paid_by: str | None = None
 
 
-class ExpenseUpdate(BaseModel):
+class ExpenseUpdate(TenantInput):
     date: date_type | None = None
     category: str | None = None
     description: str | None = None

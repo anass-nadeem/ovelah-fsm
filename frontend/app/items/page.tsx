@@ -45,29 +45,23 @@ export default function ItemsPage() {
   const [deletingId, setDeletingId] = useState<number | null>(null);
 
   useEffect(() => {
-    loadItems();
-  }, []);
-
-  async function loadItems() {
-    try {
-      setLoading(true);
-      setError("");
-
-      const response = await fetch(`${API_URL}/items/`);
-
+    const controller = new AbortController();
+    fetch(`${API_URL}/items/`, {signal: controller.signal}).then(async (response) => {
       if (!response.ok) {
         throw new Error("Failed to load items.");
       }
 
       setItems(await response.json());
-    } catch (err) {
+    }).catch((err) => {
+      if (controller.signal.aborted) return;
       setError(
         err instanceof Error ? err.message : "Failed to load items."
       );
-    } finally {
-      setLoading(false);
-    }
-  }
+    }).finally(() => {
+      if (!controller.signal.aborted) setLoading(false);
+    });
+    return () => controller.abort();
+  }, []);
 
   const filteredItems = items.filter((item) => {
     const query = search.trim().toLowerCase();

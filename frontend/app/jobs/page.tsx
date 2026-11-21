@@ -47,20 +47,12 @@ export default function JobsPage() {
   const [statusFilter, setStatusFilter] = useState("All");
 
   useEffect(() => {
-    loadAll();
-  }, []);
-
-  async function loadAll() {
-    try {
-      setLoading(true);
-      setError("");
-
-      const [jobsRes, branchesRes, customersRes] = await Promise.all([
-        fetch(`${API_URL}/jobs/`),
-        fetch(`${API_URL}/branches/`),
-        fetch(`${API_URL}/customers/`),
-      ]);
-
+    const controller = new AbortController();
+    Promise.all([
+        fetch(`${API_URL}/jobs/`, {signal: controller.signal}),
+        fetch(`${API_URL}/branches/`, {signal: controller.signal}),
+        fetch(`${API_URL}/customers/`, {signal: controller.signal}),
+      ]).then(async ([jobsRes, branchesRes, customersRes]) => {
       if (!jobsRes.ok) {
         throw new Error("Failed to load jobs.");
       }
@@ -68,16 +60,18 @@ export default function JobsPage() {
       setJobs(await jobsRes.json());
       setBranches(branchesRes.ok ? await branchesRes.json() : []);
       setCustomers(customersRes.ok ? await customersRes.json() : []);
-    } catch (err) {
+    }).catch((err) => {
+      if (controller.signal.aborted) return;
       console.error("Failed to load jobs:", err);
 
       setError(
         err instanceof Error ? err.message : "Failed to load jobs."
       );
-    } finally {
-      setLoading(false);
-    }
-  }
+    }).finally(() => {
+      if (!controller.signal.aborted) setLoading(false);
+    });
+    return () => controller.abort();
+  }, []);
 
   const branchMap = useMemo(() => {
     const map = new Map<number, Branch>();

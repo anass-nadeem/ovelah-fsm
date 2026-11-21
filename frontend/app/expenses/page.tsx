@@ -56,29 +56,23 @@ export default function ExpensesPage() {
   const [paidBy, setPaidBy] = useState("");
 
   useEffect(() => {
-    loadExpenses();
-  }, []);
-
-  async function loadExpenses() {
-    try {
-      setLoading(true);
-      setError("");
-
-      const response = await fetch(`${API_URL}/expenses/`);
-
+    const controller = new AbortController();
+    fetch(`${API_URL}/expenses/`, {signal: controller.signal}).then(async (response) => {
       if (!response.ok) {
         throw new Error("Failed to load expenses.");
       }
 
       setExpenses(await response.json());
-    } catch (err) {
+    }).catch((err) => {
+      if (controller.signal.aborted) return;
       setError(
         err instanceof Error ? err.message : "Failed to load expenses."
       );
-    } finally {
-      setLoading(false);
-    }
-  }
+    }).finally(() => {
+      if (!controller.signal.aborted) setLoading(false);
+    });
+    return () => controller.abort();
+  }, []);
 
   const filteredExpenses = useMemo(() => {
     if (categoryFilter === "All") return expenses;

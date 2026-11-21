@@ -5,3 +5,5 @@ pydantic-settings
 jinja2
 weasyprint
 alembic>=1.13,<2
+email-validator>=2,<3
+Pillow>=11

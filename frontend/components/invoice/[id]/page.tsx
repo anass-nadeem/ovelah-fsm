@@ -49,18 +49,8 @@ export default function InvoiceDetailPage() {
   useEffect(() => {
     if (!invoiceId) return;
 
-    loadInvoice();
-  }, [invoiceId]);
-
-  async function loadInvoice() {
-    try {
-      setLoading(true);
-      setError("");
-
-      const response = await fetch(
-        `${API_URL}/invoices/${invoiceId}`
-      );
-
+    const controller = new AbortController();
+    fetch(`${API_URL}/invoices/${invoiceId}`, {signal: controller.signal}).then(async (response) => {
       if (!response.ok) {
         if (response.status === 404) {
           throw new Error("Invoice not found.");
@@ -72,7 +62,8 @@ export default function InvoiceDetailPage() {
       const data = await response.json();
 
       setInvoice(data);
-    } catch (error) {
+    }).catch((error) => {
+      if (controller.signal.aborted) return;
       console.error(
         "Failed to load invoice:",
         error
@@ -83,10 +74,11 @@ export default function InvoiceDetailPage() {
           ? error.message
           : "Failed to load invoice."
       );
-    } finally {
-      setLoading(false);
-    }
-  }
+    }).finally(() => {
+      if (!controller.signal.aborted) setLoading(false);
+    });
+    return () => controller.abort();
+  }, [invoiceId]);
 
   function formatDate(date: string) {
     const parts = date.split("-");

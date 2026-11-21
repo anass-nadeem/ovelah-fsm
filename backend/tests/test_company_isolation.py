@@ -45,6 +45,8 @@ class CompanyIsolation(unittest.TestCase):
                 self.assertEqual(client.get("/customers/", headers=headers).json(), [])
                 customer = post("/customers/", {"name":code}, headers)
                 if code == "ACME":
+                    self.assertEqual(client.patch(f"/invoices/{ies_invoice}/status", headers=headers, json={"status":"Paid"}).status_code,404)
+                    self.assertEqual(client.get("/balances/customers", headers=headers).json(),[])
                     self.assertEqual(client.get(f"/customers/{ies_customer}", headers=headers).status_code,404)
                     self.assertEqual(client.put(f"/customers/{ies_customer}", headers=headers, json={"name":"test"}).status_code,404)
                     self.assertEqual(client.delete(f"/customers/{ies_customer}", headers=headers).status_code,404)

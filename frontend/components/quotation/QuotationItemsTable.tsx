@@ -256,7 +256,7 @@ function QuotationItemRow({
   onRemove,
   amount,
 }: QuotationItemRowProps) {
-  const [search, setSearch] = useState("");
+  const search = row.description;
   const [isOpen, setIsOpen] = useState(false);
 
   // Where the dropdown should sit on screen. Recalculated whenever
@@ -313,13 +313,6 @@ function QuotationItemRow({
     };
   }, [isOpen]);
 
-  // Keep search text synchronized with the selected
-  // item's description.
-  useEffect(() => {
-    if (row.item_id !== null) {
-      setSearch(row.description);
-    }
-  }, [row.item_id, row.description]);
 
   // Close dropdown when clicking outside. The dropdown below is
   // still a normal DOM child of this container (just visually
@@ -375,7 +368,6 @@ function QuotationItemRow({
   function handleSearchChange(
     value: string
   ) {
-    setSearch(value);
     setIsOpen(true);
 
     // If the user starts manually editing the
@@ -394,7 +386,6 @@ function QuotationItemRow({
 
   function handleSelect(item: Item) {
     onSelectItem(row.id, item);
-    setSearch(item.description);
     setIsOpen(false);
   }
 

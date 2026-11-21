@@ -1,103 +1,62 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { usePathname, useRouter } from "next/navigation";
-
-import { clearToken, getToken } from "@/lib/auth";
+import {useEffect, useState} from "react";
+import {usePathname, useRouter} from "next/navigation";
+import {clearToken, getToken} from "@/lib/auth";
+import {IdentityContext, canOpen, type Identity} from "@/lib/identity";
 
 const API_URL = "http://127.0.0.1:8000";
 
-// Guards against wrapping window.fetch more than once (e.g. React
-// Strict Mode runs effects twice in development).
-let fetchIsPatched = false;
-
-function patchFetchWithAuth(
-  onUnauthorized: () => void
-) {
-  if (fetchIsPatched) return;
-  fetchIsPatched = true;
-
-  const originalFetch = window.fetch.bind(window);
-
-  window.fetch = async (input, init) => {
-    const url =
-      typeof input === "string"
-        ? input
-        : input instanceof URL
-        ? input.toString()
-        : input.url;
-
-    const isApiRequest = url.startsWith(API_URL);
-
-    if (!isApiRequest) {
-      return originalFetch(input, init);
-    }
-
-    const token = getToken();
-
-    const headers = new Headers(init?.headers);
-
-    if (token) {
-      headers.set("Authorization", `Bearer ${token}`);
-    }
-
-    const response = await originalFetch(input, {
-      ...init,
-      headers,
-    });
-
-    // Any API call coming back 401 means the token is missing,
-    // wrong, or expired - bounce to the login page uniformly,
-    // rather than every single page having to handle this itself.
-    if (response.status === 401 && !url.includes("/auth/login")) {
-      onUnauthorized();
-    }
-
-    return response;
-  };
+export default function AuthGate({children}: {children: React.ReactNode}) {
+  const path = usePathname();
+  return path === "/login" || path === "/account" ? children : <PrivateGate>{children}</PrivateGate>;
 }
 
-export default function AuthGate({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
-  const router = useRouter();
+function PrivateGate({children}: {children: React.ReactNode}) {
   const pathname = usePathname();
-
-  const [checked, setChecked] = useState(false);
-
-  const isLoginPage = pathname === "/login";
-
+  const router = useRouter();
+  const [identity,setIdentity] = useState<Identity | null>(null);
+  const [failed,setFailed] = useState(false);
   useEffect(() => {
-    function handleUnauthorized() {
-      clearToken();
-      router.push("/login");
-    }
-
-    patchFetchWithAuth(handleUnauthorized);
-
-    if (isLoginPage) {
-      setChecked(true);
-      return;
-    }
-
+    let active = true;
+    const original = window.fetch;
     const token = getToken();
-
-    if (!token) {
-      router.push("/login");
-      return;
+    function expired() {
+      clearToken();
+      setIdentity(null);
+      router.replace("/login");
     }
+    window.fetch = async (input, init) => {
+      const raw = input instanceof Request ? input.url : String(input);
+      const url = new URL(raw, window.location.origin);
+      let response: Response;
+      if (url.origin !== API_URL) {
+        response = await original(input, init);
+      } else if (token) {
+        const headers = new Headers(init?.headers);
+        headers.set("Authorization", "Bearer " + token);
+        response = await original(input, {...init,headers});
+      } else {
+        response = await original("/api/staff"+url.pathname+url.search,init);
+      }
+      if (active && response.status === 401 && (url.origin === API_URL ||
+          (url.origin === window.location.origin && url.pathname.startsWith("/api/staff/")))) expired();
+      return response;
+    };
+    window.fetch(API_URL+"/me", {cache:"no-store"}).then(async response=>{
+      if (!active || response.status===401) return;
+      if (!response.ok) throw new Error();
+      const current: Identity = await response.json();
+      if (active) {setIdentity(current);setFailed(false);}
+    }).catch(()=>{if(active) setFailed(true);});
+    return ()=>{active=false;window.fetch=original;};
+  },[router]);
 
-    setChecked(true);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [pathname]);
-
-  // Avoid flashing real page content before the redirect to
-  // /login happens for an unauthenticated visitor.
-  if (!checked) {
-    return null;
-  }
-
-  return <>{children}</>;
+  const allowed = identity && canOpen(identity,pathname);
+  useEffect(()=>{
+    if (identity && !allowed) router.replace(identity.role==="technician" ? "/jobs" : "/");
+  },[identity,allowed,router]);
+  if (failed) return <p role="alert" className="p-6">Could not reach the ERP. Refresh to retry.</p>;
+  if (!identity || !allowed) return null;
+  return <IdentityContext.Provider key={identity.company_id + ":" + pathname} value={identity}>{children}</IdentityContext.Provider>;
 }

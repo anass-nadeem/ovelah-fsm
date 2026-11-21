@@ -32,7 +32,6 @@ export default function QuotationStatusActions({
   // dead-end "Invoiced" badge.
   useEffect(() => {
     if (currentStatus !== "Invoiced") {
-      setInvoiceId(null);
       return;
     }
 
