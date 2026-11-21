@@ -1,4 +1,5 @@
-from sqlalchemy.dialects.sqlite import insert
+from sqlalchemy.dialects.postgresql import insert as postgres_insert
+from sqlalchemy.dialects.sqlite import insert as sqlite_insert
 
 from app.models.company import CompanySequence
 
@@ -6,6 +7,7 @@ from app.models.company import CompanySequence
 def next_number(db, kind, initial):
     """Reserve a number atomically in the same transaction as the document."""
     table = CompanySequence.__table__
+    insert = postgres_insert if db.get_bind().dialect.name == "postgresql" else sqlite_insert
     statement = insert(table).values(company_id=db.info["company_id"], document_type=kind,
                                      last_number=initial + 1)
     statement = statement.on_conflict_do_update(

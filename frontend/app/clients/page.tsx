@@ -1,5 +1,7 @@
 "use client";
 
+import { API_URL } from "@/lib/api";
+
 import MobileCell from "@/components/shared/MobileCell";
 
 import { useEffect, useState } from "react";
@@ -9,8 +11,6 @@ type Customer = {
   name: string;
   requires_pr_number: boolean;
 };
-
-const API_URL = "http://127.0.0.1:8000";
 
 export default function CustomersPage() {
   const [customers, setCustomers] = useState<Customer[]>([]);

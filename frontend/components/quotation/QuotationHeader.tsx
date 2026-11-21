@@ -1,5 +1,7 @@
 "use client";
 
+import { API_URL } from "@/lib/api";
+
 import { useEffect, useState } from "react";
 
 type Customer = {
@@ -42,8 +44,6 @@ type Props = {
   onValidityChange: (value: string) => void;
   onJobCompletionChange: (value: string) => void;
 };
-
-const API_URL = "http://127.0.0.1:8000";
 
 export default function QuotationHeader({
   customerName,

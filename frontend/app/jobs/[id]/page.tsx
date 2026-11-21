@@ -1,5 +1,7 @@
 "use client";
 
+import { API_URL } from "@/lib/api";
+
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
@@ -31,8 +33,6 @@ type Customer = {
   id: number;
   name: string;
 };
-
-const API_URL = "http://127.0.0.1:8000";
 
 const STATUSES = ["New", "In Progress", "Completed", "Closed"];
 

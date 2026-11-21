@@ -3,13 +3,13 @@ from decimal import Decimal
 
 from fastapi import APIRouter, Depends, HTTPException
 from fastapi.responses import Response, StreamingResponse
-from sqlalchemy import select, text
+from sqlalchemy import select
 from app.services.numbering_service import next_number
 from sqlalchemy.orm import Session, selectinload
 
 from app.models.invoice import Invoice
 
-from app.database import get_db
+from app.database import begin_write, get_db
 from app.models.quotation import Quotation, QuotationItem
 from app.models.quotation_revision import QuotationRevision
 from app.models.job import Job
@@ -54,7 +54,7 @@ def create_quotation(
     db: Session = Depends(get_db),
 ):
     # Serialize policy reads with settings updates and the sequence reservation.
-    db.execute(text("BEGIN IMMEDIATE"))
+    begin_write(db, db.info["company_id"])
     snapshot = snapshot_for_quotation(db)
     reference_number = generate_reference_number(db, snapshot.get("quote_prefix"))
 

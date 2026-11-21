@@ -1,11 +1,11 @@
 "use client";
 
+import { API_URL } from "@/lib/api";
+
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 
 import { setToken } from "@/lib/auth";
-
-const API_URL = "http://127.0.0.1:8000";
 
 export default function LoginPage() {
   const router = useRouter();

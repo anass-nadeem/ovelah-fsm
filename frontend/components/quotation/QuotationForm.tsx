@@ -1,5 +1,7 @@
 "use client";
 
+import { API_URL } from "@/lib/api";
+
 import { useEffect, useMemo, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 
@@ -10,8 +12,6 @@ import QuotationItemsTable, {
 import QuotationSummary from "./QuotationSummary";
 import { useIdentity } from "@/lib/identity";
 import type { DocumentDisplay } from "@/lib/documentDisplay";
-
-const API_URL = "http://127.0.0.1:8000";
 
 export default function QuotationForm() {
   const isIES = useIdentity()?.company_code === "IES";

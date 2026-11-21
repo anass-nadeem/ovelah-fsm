@@ -1,5 +1,6 @@
 """Run from backend with python -m unittest discover -s tests."""
 import json
+import os
 from contextlib import contextmanager, ExitStack
 from pathlib import Path
 import tempfile
@@ -7,11 +8,12 @@ import time
 import unittest
 from concurrent.futures import ThreadPoolExecutor
 from unittest.mock import patch
+from uuid import uuid4
 
 from alembic import command
 from alembic.config import Config
 from fastapi.testclient import TestClient
-from sqlalchemy import create_engine
+from sqlalchemy.engine import make_url
 from sqlalchemy.orm import Session
 
 from app import auth, database
@@ -96,11 +98,25 @@ class CompanyIsolation(unittest.TestCase):
     @staticmethod
     def make_client(stack, directory):
         url = "sqlite:///" + (Path(directory)/"test.db").as_posix()
+        if postgres_url := os.environ.get("OVELAH_TEST_POSTGRES_URL"):
+            postgres_url = make_url(postgres_url)
+            if postgres_url.drivername != "postgresql+psycopg" or not (postgres_url.database or "").endswith("_qa"):
+                raise RuntimeError("The PostgreSQL test database must use psycopg and have a name ending in _qa.")
+            admin = database.make_engine(postgres_url)
+            stack.callback(admin.dispose)
+            schema = "test_" + uuid4().hex
+            with admin.begin() as connection:
+                connection.exec_driver_sql(f"CREATE SCHEMA {schema}")
+
+            def drop_schema():
+                with admin.begin() as connection:
+                    connection.exec_driver_sql(f"DROP SCHEMA {schema} CASCADE")
+
+            stack.callback(drop_schema)
+            url = postgres_url.update_query_dict({"options": f"-csearch_path={schema}"})
         stack.enter_context(patch.object(database,"DATABASE_URL",url))
         command.upgrade(Config("alembic.ini"),"head")
-        engine = create_engine(url)
-        from sqlalchemy import event
-        event.listen(engine, "connect", database.enable_foreign_keys)
+        engine = database.make_engine(url)
         stack.callback(engine.dispose)
         stack.enter_context(patch.object(database,"engine",engine))
         stack.enter_context(patch.object(database,"SessionLocal",database.sessionmaker(

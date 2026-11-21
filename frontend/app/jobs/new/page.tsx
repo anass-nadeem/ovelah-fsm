@@ -1,5 +1,7 @@
 "use client";
 
+import { API_URL } from "@/lib/api";
+
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 
@@ -15,8 +17,6 @@ type Branch = {
   address: string | null;
   site_id: string | null;
 };
-
-const API_URL = "http://127.0.0.1:8000";
 
 export default function NewJobPage() {
   const router = useRouter();

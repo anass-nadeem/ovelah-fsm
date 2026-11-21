@@ -1,5 +1,7 @@
 "use client";
 
+import { API_URL } from "@/lib/api";
+
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 
@@ -19,8 +21,6 @@ type Invoice = {
   payment_terms: string;
   status: string;
 };
-
-const API_URL = "http://127.0.0.1:8000";
 
 export default function InvoicesPage() {
   const [invoices, setInvoices] = useState<Invoice[]>([]);

@@ -4,6 +4,7 @@ import sys
 from decimal import Decimal, InvalidOperation
 
 from openpyxl import load_workbook
+from sqlalchemy.engine import make_url
 from sqlalchemy.orm import Session
 
 
@@ -17,14 +18,18 @@ IMPORT_DIR = Path(__file__).resolve().parent
 
 # IMPORTANT:
 # Connect directly to the existing ERP database.
-DATABASE_FILE = BACKEND_DIR / "infinity_erp.db"
+database_url = make_url(os.environ.get("INFINITY_DATABASE_URL") or
+                        "sqlite:///" + (BACKEND_DIR / "infinity_erp.db").as_posix())
+if database_url.get_backend_name() != "sqlite" or database_url.database in (None, "", ":memory:"):
+    raise RuntimeError("This import script requires a local SQLite file.")
+DATABASE_FILE = Path(database_url.database)
 
 
 # Allow Python to import the backend app/models
 sys.path.insert(0, str(BACKEND_DIR))
 
 
-os.environ.setdefault("INFINITY_DATABASE_URL", "sqlite:///" + DATABASE_FILE.as_posix())
+os.environ["DATABASE_URL"] = database_url.render_as_string(hide_password=False)
 from app.database import SessionLocal
 from app.models import Customer, Branch, Item
 

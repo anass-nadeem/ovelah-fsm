@@ -1,5 +1,7 @@
 "use client";
 
+import { API_URL } from "@/lib/api";
+
 import MobileCell from "@/components/shared/MobileCell";
 
 import { useIdentity } from "@/lib/identity";
@@ -13,8 +15,6 @@ type Balance = {
   manual_payable: number | string;
   net_balance: number | string;
 };
-
-const API_URL = "http://127.0.0.1:8000";
 
 function money(value: number | string) {
   return Number(value || 0).toLocaleString("en-PK", {

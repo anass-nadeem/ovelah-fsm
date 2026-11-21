@@ -1,9 +1,9 @@
 "use client";
 
+import { API_URL } from "@/lib/api";
+
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-
-const API_URL = "http://127.0.0.1:8000";
 
 type Props = {
   /** e.g. "quotations", "invoices", "jobs" */

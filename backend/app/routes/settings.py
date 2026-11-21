@@ -2,11 +2,11 @@ from typing import Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.responses import FileResponse
-from sqlalchemy import select, text
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 from starlette.concurrency import run_in_threadpool
 
-from app.database import get_db
+from app.database import begin_write, get_db
 from app.models.company_settings import CompanySettings
 from app.models.asset import Asset
 from app.models.credit import Credit
@@ -72,7 +72,7 @@ def get_settings(
 ):
     settings = company_settings(db)
     if settings is None:
-        db.execute(text("BEGIN IMMEDIATE"))
+        begin_write(db, db.info["company_id"])
         settings = get_or_create_settings(db)
         db.commit()
     return settings_response(settings)
@@ -86,7 +86,7 @@ def update_settings(
     settings_data: CompanySettingsUpdate,
     db: Session = Depends(get_db),
 ):
-    db.execute(text("BEGIN IMMEDIATE"))
+    begin_write(db, db.info["company_id"])
     settings = get_or_create_settings(db)
     update_data = settings_data.model_dump(mode="json", exclude_unset=True)
     if "document_settings" in update_data:
@@ -131,7 +131,7 @@ def view_asset(kind: AssetKind, db: Session = Depends(get_db)):
 
 
 def replace_asset(db, kind, image):
-    db.execute(text("BEGIN IMMEDIATE"))
+    begin_write(db, db.info["company_id"])
     settings = get_or_create_settings(db)
     key, path = brand_assets.save(db.info["company_id"], image)
     try:
@@ -157,7 +157,7 @@ async def upload_asset(kind: AssetKind, request: Request, db: Session = Depends(
 
 @router.delete("/branding/{kind}", response_model=CompanySettingsResponse)
 def remove_asset(kind: AssetKind, db: Session = Depends(get_db)):
-    db.execute(text("BEGIN IMMEDIATE"))
+    begin_write(db, db.info["company_id"])
     settings = get_or_create_settings(db)
     settings.brand_assets = {name: key for name, key in (settings.brand_assets or {}).items() if name != kind}
     # Historical documents may still reference the previous image.

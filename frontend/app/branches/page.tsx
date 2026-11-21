@@ -1,5 +1,7 @@
 "use client";
 
+import { API_URL } from "@/lib/api";
+
 import MobileCell from "@/components/shared/MobileCell";
 
 import { useEffect, useState } from "react";
@@ -16,8 +18,6 @@ type Customer = {
   id: number;
   name: string;
 };
-
-const API_URL = "http://127.0.0.1:8000";
 
 export default function BranchesPage() {
   const [branches, setBranches] = useState<Branch[]>([]);

@@ -1,19 +1,37 @@
-import os
-
 from fastapi import Depends, HTTPException, Request
-from sqlalchemy import ForeignKey, create_engine, event
+from sqlalchemy import ForeignKey, create_engine, event, text
+from sqlalchemy.engine import make_url
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column, sessionmaker, with_loader_criteria
 
 from app.auth import require_auth
+from app.config import settings
 
-DATABASE_URL = os.environ.get("INFINITY_DATABASE_URL", "sqlite:///./infinity_erp.db")
-engine = create_engine(DATABASE_URL, connect_args={"check_same_thread": False, "timeout": 30})
+DATABASE_URL = settings.database_url
 
 
-@event.listens_for(engine, "connect")
 def enable_foreign_keys(connection, _record):
     connection.execute("PRAGMA foreign_keys=ON")
+
+
+def make_engine(url, **options):
+    if make_url(url).get_backend_name() == "sqlite":
+        db_engine = create_engine(url, connect_args={"check_same_thread": False, "timeout": 30}, **options)
+        event.listen(db_engine, "connect", enable_foreign_keys)
+        return db_engine
+    return create_engine(url, pool_pre_ping=True, **options)
+
+
+engine = make_engine(DATABASE_URL)
+
+
+def begin_write(db, company_id=None):
+    """Serialize rows sharing mutable company configuration or permissions."""
+    if db.get_bind().dialect.name == "sqlite":
+        db.execute(text("BEGIN IMMEDIATE"))
+    elif company_id is not None:
+        db.execute(text("SELECT id FROM companies WHERE id = :company_id FOR UPDATE"),
+                   {"company_id": company_id})
 
 
 class Base(DeclarativeBase):

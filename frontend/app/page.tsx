@@ -1,5 +1,7 @@
 "use client";
 
+import { API_URL } from "@/lib/api";
+
 import { useIdentity } from "@/lib/identity";
 
 import { useEffect, useMemo, useState } from "react";
@@ -33,8 +35,6 @@ type Job = {
   pr_number: string | null;
   status: string;
 };
-
-const API_URL = "http://127.0.0.1:8000";
 
 function money(value: number | string) {
   return Number(value || 0).toLocaleString("en-PK", {

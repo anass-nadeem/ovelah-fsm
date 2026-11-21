@@ -1,6 +1,5 @@
 """Private, normalized job photos stored outside the web root."""
 import io
-from pathlib import Path
 import re
 import secrets
 
@@ -12,11 +11,12 @@ from sqlalchemy.orm import Session
 from starlette.concurrency import run_in_threadpool
 
 from app.accounts import record
+from app.config import settings
 from app.database import get_db
 from app.models import Document, Job
 
 router = APIRouter(prefix="/attachments")
-PHOTO_ROOT = Path(__file__).resolve().parents[3] / "storage" / "job-photos"
+PHOTO_ROOT = settings.storage_dir / "job-photos"
 MAX_BYTES = 8 * 1024 * 1024
 
 

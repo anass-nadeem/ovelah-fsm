@@ -9,7 +9,7 @@ from fastapi import APIRouter, Depends, HTTPException, Request, Response
 from fastapi.responses import FileResponse
 from pydantic import BaseModel, ConfigDict, EmailStr, Field, StringConstraints
 from typing_extensions import Annotated
-from sqlalchemy import delete, select, text, update
+from sqlalchemy import delete, select, update
 from sqlalchemy.orm import Session
 
 from app import database
@@ -160,6 +160,9 @@ def send_code(to, code, purpose):
 
 
 def deliver(db, user, purpose):
+    active = db.scalar(select(User.active).where(User.id == user.id, User.company_id == user.company_id).with_for_update())
+    if not active:
+        return
     db.execute(delete(AccountToken).where(AccountToken.user_id==user.id,AccountToken.company_id==user.company_id,
                                          AccountToken.purpose.in_(["invite","reset"])))
     code = issue(db,user,purpose,1800)
@@ -189,11 +192,18 @@ def recover(body: AccountKey, request: Request):
 def redeem(body: Redeem, request: Request):
     throttle("redeem|"+(request.client.host if request.client else "unknown"),30)
     with Session(database.engine) as db, db.begin():
-        db.execute(text("BEGIN IMMEDIATE"))
-        found = lookup(db,body.code,"reset") or lookup(db,body.code,"invite")
+        database.begin_write(db)
+        purpose = "reset"
+        found = lookup(db, body.code, purpose)
+        if not found:
+            purpose = "invite"
+            found = lookup(db, body.code, purpose)
         if not found:
             raise HTTPException(400,"Invalid or expired code.")
         user, company = found
+        db.execute(select(User.id).where(User.id == user.id, User.company_id == company.id).with_for_update())
+        if not lookup(db, body.code, purpose):
+            raise HTTPException(400,"Invalid or expired code.")
         user.password_hash = hash_password(body.password)
         user.updated_at = now()
         revoke(db,user)
@@ -219,7 +229,7 @@ def invite(body: NewUser, db: Session = Depends(get_db)):
 
 @router.patch("/users/{user_id}")
 def edit_user(user_id: int, body: EditUser, db: Session = Depends(get_db)):
-    db.execute(text("BEGIN IMMEDIATE"))
+    database.begin_write(db, db.info["company_id"])
     actor = db.get(User, db.info["user_id"])
     if not actor or not actor.active or actor.role != "owner":
         raise HTTPException(403, "An active owner is required.")

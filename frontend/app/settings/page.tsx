@@ -1,9 +1,11 @@
 "use client";
 
+import { API_URL } from "@/lib/api";
+
 import { useEffect, useState } from "react";
 import { useIdentity } from "@/lib/identity";
 
-const API = "http://127.0.0.1:8000/settings";
+const API = `${API_URL}/settings`;
 const control = "mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 text-sm";
 const assets = [
   ["logo", "Company logo"],

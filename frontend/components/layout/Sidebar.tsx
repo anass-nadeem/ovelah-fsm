@@ -1,5 +1,7 @@
 "use client";
 
+import { API_URL } from "@/lib/api";
+
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
@@ -298,7 +300,7 @@ export default function Sidebar() {
     if (!identity?.brand_logo) return;
     const controller = new AbortController();
     let objectUrl: string | undefined;
-    fetch("http://127.0.0.1:8000/branding/logo", {signal: controller.signal})
+    fetch(`${API_URL}/branding/logo`, {signal: controller.signal})
       .then((response) => response.ok ? response.blob() : null)
       .then((image) => {
         if (image && !controller.signal.aborted) {

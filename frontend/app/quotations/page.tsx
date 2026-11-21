@@ -1,5 +1,7 @@
 "use client";
 
+import { API_URL } from "@/lib/api";
+
 import MobileCell from "@/components/shared/MobileCell";
 
 import { documentDate, documentMoney, type DocumentDisplay } from "@/lib/documentDisplay";
@@ -29,8 +31,6 @@ type Quotation = DocumentDisplay & {
   job_completion: string;
   status: string;
 };
-
-const API_URL = "http://127.0.0.1:8000";
 
 export default function QuotationsPage() {
   return (

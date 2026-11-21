@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { requestOrigin, serverRuntime } from "@/lib/apiServer";
 
 const SESSION = "ovelah_staff";
 const collections = new Set(["customers","branches","jobs","items","quotations","invoices","settings","expenses","assets","credits"]);
@@ -11,13 +12,13 @@ async function forward(request: NextRequest, context: { params: Promise<{ segmen
   const authAction = ["auth/staff/login","auth/staff/logout","auth/staff/recover","auth/staff/redeem"].includes(path);
   if ((!resources.has(segments[0]) && !authAction) || segments.some(s => !/^[a-zA-Z0-9_-]+$/.test(s)))
     return new NextResponse(null, { status: 404 });
-  if (method !== "GET" && request.headers.get("origin") !== request.nextUrl.protocol + "//" + request.headers.get("host"))
+  const { internalOrigin, appOrigin } = serverRuntime();
+  const origin = requestOrigin(request, appOrigin);
+  if (method !== "GET" && request.headers.get("origin") !== origin)
     return new NextResponse(null, { status: 403 });
   const isLogin = path === "auth/staff/login";
   if (authAction && method !== "POST") return new NextResponse(null, {status:405});
-  const url = new URL("http://127.0.0.1:8000/" + path + (segments.length === 1 && collections.has(path) ? "/" : ""));
-  // Run the staff gateway against a disposable loopback API in browser integration tests.
-  if (process.env.OVELAH_STAFF_BACKEND_PORT) url.port = process.env.OVELAH_STAFF_BACKEND_PORT;
+  const url = new URL("/" + path + (segments.length === 1 && collections.has(path) ? "/" : ""), internalOrigin);
   url.search = request.nextUrl.search;
   url.searchParams.delete("token");
   const token = request.cookies.get(SESSION)?.value;
@@ -47,7 +48,7 @@ async function forward(request: NextRequest, context: { params: Promise<{ segmen
   if (isLogin && upstream.ok) {
     const { session, expires_in } = await upstream.json();
     const response = NextResponse.json({ok:true}, {headers:{"Cache-Control":"no-store"}});
-    response.cookies.set(SESSION,session,{httpOnly:true,sameSite:"strict",secure:request.nextUrl.protocol==="https:",
+    response.cookies.set(SESSION,session,{httpOnly:true,sameSite:"strict",secure:origin.startsWith("https://"),
                                          path:"/api/staff", maxAge:expires_in});
     return response;
   }
@@ -58,7 +59,7 @@ async function forward(request: NextRequest, context: { params: Promise<{ segmen
   }
   const response = new NextResponse(upstream.body,{status:upstream.status,headers:outgoing});
   if (path === "auth/staff/logout" || upstream.status === 401)
-    response.cookies.set(SESSION,"",{path:"/api/staff",maxAge:0,httpOnly:true,sameSite:"strict"});
+    response.cookies.set(SESSION,"",{path:"/api/staff",maxAge:0,httpOnly:true,sameSite:"strict",secure:origin.startsWith("https://")});
   return response;
 }
 

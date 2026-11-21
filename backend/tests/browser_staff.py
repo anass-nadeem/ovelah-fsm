@@ -1,5 +1,5 @@
 """Run after the frontend build with Playwright and Edge installed. Uses a disposable SQLite database."""
-from contextlib import ExitStack, closing
+from contextlib import ExitStack, closing, contextmanager
 from io import BytesIO
 import os
 from pathlib import Path
@@ -46,13 +46,32 @@ def ready(url, process):
     raise RuntimeError("Test service did not become ready")
 
 
+@contextmanager
+def temporary_workspace():
+    scratch = tempfile.TemporaryDirectory()
+    try:
+        yield scratch.name
+    finally:
+        for attempt in range(5):
+            try:
+                scratch.cleanup()
+                break
+            except PermissionError:
+                if attempt == 4:
+                    raise
+                # Windows can release the terminated API's SQLite handle late.
+                time.sleep(0.5)
+
+
 def exercise(interactive=False, mobile=False):
     from PIL import Image
     from playwright.sync_api import expect, sync_playwright
     from sqlalchemy.orm import Session
-    with tempfile.TemporaryDirectory() as scratch, ExitStack() as stack:
+    with temporary_workspace() as scratch, ExitStack() as stack:
         api_port, web_port = free_port(), free_port()
-        os.environ["INFINITY_DATABASE_URL"] = "sqlite:///" + (Path(scratch)/"browser.db").as_posix()
+        os.environ["OVELAH_ENV"] = "development"
+        os.environ["DATABASE_URL"] = "sqlite:///" + (Path(scratch)/"browser.db").as_posix()
+        os.environ["OVELAH_AUTH_CONFIG_PATH"] = str(Path(scratch) / "unused-auth.json")
         from create_database import create_database
         create_database()
         from app import accounts, database
@@ -78,7 +97,8 @@ def exercise(interactive=False, mobile=False):
             str(api_port),str(Path(scratch)/"photos"),str(Path(scratch)/"branding")],cwd=BACKEND,env=api_env)
         stack.callback(stop,api)
         ready(f"http://127.0.0.1:{api_port}/health",api)
-        env = dict(os.environ, OVELAH_STAFF_BACKEND_PORT=str(api_port), NEXT_TELEMETRY_DISABLED="1")
+        env = dict(os.environ, OVELAH_INTERNAL_API_URL=f"http://127.0.0.1:{api_port}", NEXT_TELEMETRY_DISABLED="1")
+        env.pop("OVELAH_APP_ORIGIN", None)
         node = subprocess.Popen([shutil.which("node"),"node_modules/next/dist/bin/next","start","-H","127.0.0.1","-p",str(web_port)],cwd=FRONTEND,env=env)
         stack.callback(stop,node)
         ready(base+"/login",node)

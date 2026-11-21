@@ -31,7 +31,7 @@ def rehearse(source):
                            for t, in copy.execute("SELECT name FROM sqlite_master WHERE type='table'")
                            if t not in ("company_sequences","alembic_version") and not t.startswith("sqlite_")}
                 before = fingerprints(copy, columns)
-        env = dict(os.environ, INFINITY_DATABASE_URL="sqlite:///"+target.as_posix())
+        env = dict(os.environ, OVELAH_ENV="development", DATABASE_URL="sqlite:///"+target.as_posix())
         for _ in range(2):
             subprocess.run([sys.executable,"create_database.py"], cwd=Path(__file__).resolve().parents[1],
                            env=env,check=True)

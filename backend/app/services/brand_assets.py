@@ -1,13 +1,13 @@
 """Bounded, private branding images with immutable filenames for document snapshots."""
 from io import BytesIO
-from pathlib import Path
 import re
 import secrets
 
 from fastapi import HTTPException
 from PIL import Image
+from app.config import settings
 
-ROOT = Path(__file__).resolve().parents[3] / "storage" / "branding"
+ROOT = settings.storage_dir / "branding"
 
 
 def path_for(company_id, key):

@@ -1,5 +1,7 @@
 "use client";
 
+import { API_URL } from "@/lib/api";
+
 import { useState } from "react";
 
 type Props = {
@@ -7,8 +9,6 @@ type Props = {
   currentStatus: string;
   onStatusChanged: (status: string) => void;
 };
-
-const API_URL = "http://127.0.0.1:8000";
 
 export default function InvoiceStatusActions({
   invoiceId,

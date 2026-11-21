@@ -1,5 +1,7 @@
 "use client";
 
+import { API_URL } from "@/lib/api";
+
 import MobileCell from "@/components/shared/MobileCell";
 
 import { useIdentity } from "@/lib/identity";
@@ -14,8 +16,6 @@ type Asset = {
   purchase_date: string | null;
   notes: string | null;
 };
-
-const API_URL = "http://127.0.0.1:8000";
 
 const ASSET_TYPES = ["Tool", "Vehicle", "Equipment", "Other"];
 

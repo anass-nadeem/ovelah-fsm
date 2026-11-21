@@ -73,7 +73,9 @@ def compare(source, baseline, renderer):
                 target = directory / f"stage{index}.db"
                 with closing(sqlite3.connect(target)) as restored:
                     original.backup(restored)
-                env = dict(os.environ, INFINITY_DATABASE_URL="sqlite:///" + target.as_posix(),
+                target_url = "sqlite:///" + target.as_posix()
+                env = dict(os.environ, OVELAH_ENV="development", DATABASE_URL=target_url,
+                           INFINITY_DATABASE_URL=target_url,
                            WEASYPRINT_EXE_PATH=str(renderer))
                 subprocess.run([sys.executable, "create_database.py"], cwd=checkout, env=env, check=True)
                 report = directory / f"pdf{index}.json"

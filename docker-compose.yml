@@ -1,0 +1,71 @@
+x-backend-environment: &backend-environment
+  OVELAH_ENV: ${OVELAH_ENV:-development}
+  DATABASE_URL: ${DATABASE_URL:?Set DATABASE_URL in your private Compose environment file}
+  CORS_ORIGINS: ${CORS_ORIGINS:-http://127.0.0.1:3041,http://localhost:3041}
+  OVELAH_STORAGE_DIR: /var/lib/ovelah/storage
+
+services:
+  postgres:
+    image: postgres:17-bookworm
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-ovelah}
+      POSTGRES_USER: ${POSTGRES_USER:-ovelah}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in your private Compose environment file}
+    volumes:
+      - database:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\""]
+      interval: 5s
+      timeout: 5s
+      retries: 15
+
+  migrate:
+    image: ovelah-backend:local
+    build: ./backend
+    environment: *backend-environment
+    command: ["python", "create_database.py"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  backend:
+    image: ovelah-backend:local
+    build: ./backend
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    environment:
+      <<: *backend-environment
+      OVELAH_SMTP_HOST: ${OVELAH_SMTP_HOST:-}
+      OVELAH_SMTP_PORT: ${OVELAH_SMTP_PORT:-587}
+      OVELAH_SMTP_USER: ${OVELAH_SMTP_USER:-}
+      OVELAH_SMTP_PASSWORD: ${OVELAH_SMTP_PASSWORD:-}
+      OVELAH_MAIL_FROM: ${OVELAH_MAIL_FROM:-}
+    volumes:
+      - storage:/var/lib/ovelah/storage
+    ports:
+      - "127.0.0.1:${BACKEND_PORT:-8041}:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "from urllib.request import urlopen; urlopen('http://127.0.0.1:8000/health', timeout=3).close()"]
+      interval: 5s
+      timeout: 5s
+      retries: 15
+
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://127.0.0.1:8041}
+    environment:
+      OVELAH_ENV: ${OVELAH_ENV:-development}
+      OVELAH_INTERNAL_API_URL: http://backend:8000
+      OVELAH_APP_ORIGIN: ${OVELAH_APP_ORIGIN:-}
+    depends_on:
+      backend:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:${FRONTEND_PORT:-3041}:3000"
+
+volumes:
+  database:
+  storage:

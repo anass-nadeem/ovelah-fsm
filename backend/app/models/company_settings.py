@@ -1,4 +1,4 @@
-from sqlalchemy import JSON, String
+from sqlalchemy import JSON, String, false
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.database import Base, CompanyOwned
@@ -9,7 +9,7 @@ class CompanySettings(CompanyOwned, Base):
 
     document_settings: Mapped[dict | None] = mapped_column(JSON)
     brand_assets: Mapped[dict | None] = mapped_column(JSON)
-    custom_branding: Mapped[bool] = mapped_column(default=False, server_default="0")
+    custom_branding: Mapped[bool] = mapped_column(default=False, server_default=false())
 
     id: Mapped[int] = mapped_column(primary_key=True)
 

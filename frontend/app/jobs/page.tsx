@@ -1,5 +1,7 @@
 "use client";
 
+import { API_URL } from "@/lib/api";
+
 import MobileCell from "@/components/shared/MobileCell";
 
 import { useEffect, useMemo, useState } from "react";
@@ -27,8 +29,6 @@ type Customer = {
   id: number;
   name: string;
 };
-
-const API_URL = "http://127.0.0.1:8000";
 
 const STATUS_STYLES: Record<string, string> = {
   New: "bg-gray-100 text-gray-700 border-gray-200",

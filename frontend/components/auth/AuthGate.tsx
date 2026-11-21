@@ -1,11 +1,11 @@
 "use client";
 
+import { API_URL } from "@/lib/api";
+
 import {useEffect, useState} from "react";
 import {usePathname, useRouter} from "next/navigation";
 import {clearToken, getToken} from "@/lib/auth";
 import {IdentityContext, canOpen, type Identity} from "@/lib/identity";
-
-const API_URL = "http://127.0.0.1:8000";
 
 export default function AuthGate({children}: {children: React.ReactNode}) {
   const path = usePathname();

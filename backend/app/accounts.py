@@ -107,7 +107,7 @@ def throttle(bucket, limit, window=900):
     with database.engine.begin() as connection:
         connection.execute(text("DELETE FROM auth_limits WHERE starts <= :cutoff"), {"cutoff":stamp-window})
         count = connection.execute(text("""INSERT INTO auth_limits(scope,starts,attempts) VALUES (:key,:stamp,1)
-            ON CONFLICT(scope) DO UPDATE SET attempts=attempts+1 RETURNING attempts"""),
+            ON CONFLICT(scope) DO UPDATE SET attempts=auth_limits.attempts+1 RETURNING attempts"""),
             {"key":key,"stamp":stamp}).scalar_one()
     if count > limit:
         raise HTTPException(429, "Please try again later.", headers={"Retry-After": str(window)})
@@ -115,8 +115,8 @@ def throttle(bucket, limit, window=900):
 
 def first_owner(code, name, email, password):
     with Session(database.engine) as db, db.begin():
-        db.execute(text("BEGIN IMMEDIATE"))
-        company = db.scalar(select(Company).where(Company.code == code))
+        database.begin_write(db)
+        company = db.scalar(select(Company).where(Company.code == code).with_for_update())
         if not company or db.scalar(select(User.id).where(User.company_id == company.id, User.role == "owner")):
             raise ValueError("Company unavailable or an owner already exists.")
         owner = User(company_id=company.id, full_name=name, email=email.lower(), password_hash=hash_password(password),

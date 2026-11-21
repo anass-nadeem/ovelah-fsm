@@ -1,5 +1,7 @@
 "use client";
 
+import { API_URL } from "@/lib/api";
+
 import MobileCell from "@/components/shared/MobileCell";
 
 import { useEffect, useRef, useState } from "react";
@@ -27,8 +29,6 @@ type Props = {
   title?: string;
   subtitle?: string;
 };
-
-const API_URL = "http://127.0.0.1:8000";
 
 export default function QuotationItemsTable({
   rows,

@@ -5,13 +5,13 @@ import re
 import secrets
 import time
 from dataclasses import dataclass
-from pathlib import Path
 
 from fastapi import Header, HTTPException, Query
 from sqlalchemy import select
 from sqlalchemy.orm import Session
+from app.config import settings
 
-AUTH_CONFIG_PATH = Path(__file__).resolve().parent.parent / "auth_config.json"
+AUTH_CONFIG_PATH = settings.auth_config
 TOKEN_LIFETIME_SECONDS = 30 * 24 * 60 * 60
 
 

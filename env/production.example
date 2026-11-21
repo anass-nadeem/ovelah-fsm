@@ -1,0 +1,14 @@
+# Reference only. Supply credentials in the private deployment environment.
+OVELAH_ENV=production
+POSTGRES_DB=ovelah
+POSTGRES_USER=ovelah
+POSTGRES_PASSWORD=
+DATABASE_URL=
+CORS_ORIGINS=https://erp.example.com
+OVELAH_APP_ORIGIN=https://erp.example.com
+NEXT_PUBLIC_API_URL=https://api.example.com
+OVELAH_SMTP_HOST=
+OVELAH_SMTP_PORT=587
+OVELAH_SMTP_USER=
+OVELAH_SMTP_PASSWORD=
+OVELAH_MAIL_FROM=

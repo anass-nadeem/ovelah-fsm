@@ -7,3 +7,4 @@ weasyprint
 alembic>=1.13,<2
 email-validator>=2,<3
 Pillow>=11
+psycopg[binary]>=3.2,<4

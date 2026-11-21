@@ -1,5 +1,7 @@
 "use client";
 
+import { API_URL } from "@/lib/api";
+
 import MobileCell from "@/components/shared/MobileCell";
 
 import { useEffect, useState } from "react";
@@ -11,8 +13,6 @@ type Item = {
   default_rate: number | string | null;
   is_active: boolean;
 };
-
-const API_URL = "http://127.0.0.1:8000";
 
 function money(value: number | string | null) {
   if (value === null || value === undefined) return "—";

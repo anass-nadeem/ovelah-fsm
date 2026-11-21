@@ -1,10 +1,14 @@
 
-from fastapi import Depends, FastAPI
+from fastapi import Depends, FastAPI, HTTPException
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.database import Base, engine
+from sqlalchemy import text
+from sqlalchemy.exc import SQLAlchemyError
+
+from app import database
+from app.config import settings
 from app.auth import require_auth
 
 from app.routes.auth import router as auth_router
@@ -62,10 +66,7 @@ async def invalid_request(request, error):
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=[
-        "http://localhost:3000",
-        "http://127.0.0.1:3000",
-    ],
+    allow_origins=settings.cors_origins,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -121,6 +122,11 @@ def root():
 
 @app.get("/health")
 def health_check():
+    try:
+        with database.engine.connect() as connection:
+            connection.execute(text("SELECT 1"))
+    except SQLAlchemyError:
+        raise HTTPException(503, "Database unavailable.") from None
     return {
         "status": "healthy",
     }

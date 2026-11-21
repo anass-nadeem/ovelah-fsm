@@ -1,5 +1,7 @@
 "use client";
 
+import { API_URL } from "@/lib/api";
+
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 
@@ -9,8 +11,6 @@ import QuotationItemsTable, {
 import QuotationSummary from "@/components/quotation/QuotationSummary";
 import type { DocumentDisplay } from "@/lib/documentDisplay";
 import { useIdentity } from "@/lib/identity";
-
-const API_URL = "http://127.0.0.1:8000";
 
 type InvoiceItem = {
   id: number;
