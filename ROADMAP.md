@@ -6,11 +6,13 @@
 |---|---|
 | 0 | Existing local installation inspected. The initial eight-part review is in [TECHNICAL-AUDIT.md](TECHNICAL-AUDIT.md). |
 | 2 | Implemented in the isolated Phase 2 checkout. The company isolation scenario and both read-only-source migration rehearsals passed. |
-| 3 | Implemented and verified with disposable databases and Edge. The named owner is prepared on the restored IES copy. Staff acceptance and real email delivery remain open. [Phase 3 verification, demo and recovery](PHASE-3.md) |
-| 4 and 5 | Await named-account acceptance. |
+| 3 | Automated checks passed. IES confirmed the named owner sign-in on the restored copy. Staff workflow acceptance and live invitation and recovery email verification remain open. [Phase 3 verification, demo and recovery](PHASE-3.md) |
+| 4 and 5 | Company branding and configuration follow Phase 3, then mobile responsiveness. |
 | 1 | Scheduled after branding and mobile verification. |
 | 6 | Deployment and migration of the operating installation require explicit approval. |
 | 7 | UK configuration and market readiness follow the preceding phases. |
+
+Complete the roadmap phases before adding Google sign-in, expanded owner and employee dashboards, or additional privacy features. The roadmap includes role enforcement, data protection and the UK privacy readiness review.
 
 The following text preserves the requested roadmap and its acceptance criteria.
 
