@@ -14,7 +14,7 @@ Alembic revision `0004_vat_line_rates` adds a nullable decimal rate to quotation
 
 The browser rehearsal used a synthetic UK owner at 390 px. It configured UK settings, generated and edited a mixed-rate invoice, issued it, and checked the rendered PDF for the billing address, tax point, registration and totals. A fixed-date timezone check confirmed London summer time can move the default document date into the next day. Backend tests cover inclusive and exclusive totals, tenant isolation, zero-rated lines, invoice numbering, UK-only validation and IES defaults.
 
-All 14 backend tests passed on SQLite and PostgreSQL 17.12. An IES copy passed transfer using the new Alembic revision. Six historical IES PDFs matched the Phase 6 version for page size, text, drawing instructions and images. Frontend lint, TypeScript and a production build passed.
+All 14 backend tests passed on SQLite and PostgreSQL 17.12. An IES copy passed transfer using the new Alembic revision. Six historical IES PDFs matched the Phase 6 version for page size, text, drawing instructions and images. Frontend lint, TypeScript and a production build passed. The Linux Docker rehearsal created and rendered a synthetic VAT invoice through the HTTPS gateway with the restricted PostgreSQL application role. [Phase 6 rehearsal](PHASE-6.md)
 
 ## UK privacy review
 
