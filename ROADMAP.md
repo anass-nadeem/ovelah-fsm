@@ -1,6 +1,6 @@
 # OVELAH — MASTER ENGINEERING ROADMAP
 
-## Implementation status on 21 November 2026
+## Implementation status on 22 November 2026
 
 | Phase | State |
 |---|---|
@@ -9,8 +9,8 @@
 | 3 | IES confirmed named owner sign-in. Automated staff workflow and local SMTP invitation and recovery checks passed. Final staff acceptance and delivery from the live sender remain open. [Phase 3 verification, demo and recovery](PHASE-3.md) |
 | 4 | Company settings, private branding assets, and document snapshots implemented on a separate branch. Migration, browser and historical PDF checks passed. [Phase 4 verification and demo](PHASE-4.md) |
 | 5 | Responsive navigation, card lists and forms are implemented. Edge layout and touch checks passed at six viewport widths. Physical device verification is part of final acceptance. [Phase 5 verification](PHASE-5.md) |
-| 1 | Runtime configuration and PostgreSQL schema support verified. Historical IES PDFs rendered on Windows and Linux. Compose configuration passed validation, with full container startup pending. [Phase 1 verification](PHASE-1.md) |
-| 6 | Both IES-to-PostgreSQL transfers, a local recovery drill and an S3 emulator rehearsal passed. A hosting estimate is documented. Full container startup, live provider checks, production backup restoration and cutover approval remain open. [Phase 6 rehearsal](PHASE-6.md) |
+| 1 | Windows, PostgreSQL and Linux PDF checks passed. The release candidate also passed a full local Docker build and startup rehearsal. [Phase 1 verification](PHASE-1.md) |
+| 6 | Both IES-to-PostgreSQL transfers, local Docker staging with HTTPS, and encrypted backup restoration passed. Hosted provider checks and cutover approval remain open. [Phase 6 rehearsal](PHASE-6.md) |
 | 7 | UK configuration and market readiness follow the preceding phases. |
 
 Complete the roadmap phases before adding Google sign-in, expanded owner and employee dashboards, or additional privacy features. The roadmap includes role enforcement, data protection and the UK privacy readiness review.

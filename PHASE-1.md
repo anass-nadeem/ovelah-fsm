@@ -43,7 +43,7 @@ This phase prepares an empty PostgreSQL schema. Rehearsed transfer of IES databa
 | Frontend startup and alternate API origin | Passed TypeScript and the production build. Invalid production origins stopped startup. The configured HTTPS origin received Secure, HttpOnly cookies. The combined mobile workflow passed at six viewport widths with a non-local public API origin. |
 | Docker Compose configuration | The official Compose v5.6.0 CLI validated the rehearsal and production-reference environments. |
 
-Docker Engine was unavailable during verification. The full image build and Compose startup remain part of the container rehearsal before deployment.
+The later Phase 6 rehearsal built both release images, ran the full Compose stack and rendered a VAT invoice using native Linux WeasyPrint in the container. The loopback proxy, health checks and Alembic startup order passed. [Phase 6 rehearsal](PHASE-6.md)
 
 ## File inventory
 
