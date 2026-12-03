@@ -1,17 +1,17 @@
 # OVELAH — MASTER ENGINEERING ROADMAP
 
-## Implementation status on 22 November 2026
+## Implementation status on 1 December 2026
 
 | Phase | State |
 |---|---|
 | 0 | Existing local installation inspected. The initial eight-part review is in [TECHNICAL-AUDIT.md](TECHNICAL-AUDIT.md). |
 | 2 | Implemented in the isolated Phase 2 checkout. The company isolation scenario and both read-only-source migration rehearsals passed. |
-| 3 | IES confirmed named owner sign-in. Automated staff workflow and local SMTP invitation and recovery checks passed. Final staff acceptance and delivery from the live sender remain open. [Phase 3 verification, demo and recovery](PHASE-3.md) |
+| 3 | IES confirmed named owner sign-in. Automated staff workflows and live Brevo invitation, activation, recovery and session-revocation checks passed. Final staff acceptance remains open. [Phase 3 verification, demo and recovery](PHASE-3.md) |
 | 4 | Company settings, private branding assets, and document snapshots implemented on a separate branch. Migration, browser and historical PDF checks passed. [Phase 4 verification and demo](PHASE-4.md) |
 | 5 | Responsive navigation, card lists and forms are implemented. Edge layout and touch checks passed at six viewport widths. Physical device verification is part of final acceptance. [Phase 5 verification](PHASE-5.md) |
 | 1 | Windows, PostgreSQL and Linux PDF checks passed. The release candidate also passed a full local Docker build and startup rehearsal. [Phase 1 verification](PHASE-1.md) |
-| 6 | Both IES-to-PostgreSQL transfers, local Docker staging with HTTPS, and encrypted backup restoration passed. Hosted provider checks and cutover approval remain open. [Phase 6 rehearsal](PHASE-6.md) |
-| 7 | UK document settings and mixed-rate VAT invoicing are implemented and tested locally. The privacy review, supported scope and website access blocker are recorded in [Phase 7 readiness](PHASE-7.md). |
+| 6 | Oracle staging HTTPS, hosted company isolation, private storage, live demo workflows, Brevo email delivery, approved backup retention, failure alerts and recovery from an independent Windows PC copy passed. The ARM64 A1 replacement passed native builds, database fingerprint comparison, 22 HTTPS checks and desktop/mobile browser checks. The operator approved the staging switch, direct DNS is verified, and the operator confirmed the original paid E5 VM is Stopped. Final staff acceptance and approval to transfer real IES records remain open. [Phase 6 rehearsal](PHASE-6.md) |
+| 7 | UK document settings and mixed-rate VAT invoicing are implemented and tested. The live website review found hosting and provider descriptions that require reconciliation with the approved deployment. Privacy review and production hosting decisions remain open. [Phase 7 readiness](PHASE-7.md) |
 
 Complete the roadmap phases before adding Google sign-in, expanded owner and employee dashboards, or additional privacy features. The roadmap includes role enforcement, data protection and the UK privacy readiness review.
 

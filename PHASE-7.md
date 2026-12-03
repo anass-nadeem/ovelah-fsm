@@ -31,7 +31,11 @@ These are product and operating notes for the launch review. Review contracts, r
 
 ## Public website
 
-Both Ovelah website addresses returned HTTP 403 to the review client on 22 November 2026. The current hosting copy could not be verified. Review the live copy through an authorized website session when available, particularly any statement about Japan or UK hosting, backup guarantees, certifications or encryption. The website has not been changed. [Ovelah website](https://ovelah.com/)
+The homepage, security, privacy and terms pages returned HTTP 200 during direct checks on 1 December 2026. Public copy places application data in Japan on Cloudflare. The privacy and terms pages also describe Cloudflare as the sole processing provider. The privacy page contains an unresolved email-provider note and bracketed dates. The source is in `E:\ovelah`, including `app/page.tsx`, `app/security/page.tsx`, `app/privacy/page.tsx` and `app/terms/page.tsx`. [Homepage](https://ovelah.com/) · [Security](https://ovelah.com/security) · [Privacy](https://ovelah.com/privacy) · [Terms](https://ovelah.com/terms)
+
+Verified staging uses Oracle compute and private Object Storage in `uk-london-1`, Brevo transactional email, and an independent encrypted backup on the operator's Windows PC. The operator approved 7 daily, 4 weekly and 3 monthly backup snapshots and failure alerts. The public hosting and provider descriptions need reconciliation with the approved production deployment. Confirm the PC backup's physical location and operational access arrangements during the privacy review.
+
+The deployment budget check identified the original E5 VM as paid compute. Its A1 replacement has passed native ARM64 application and backup verification in London, and the operator approved the staging switch. Direct DNS is verified, and the operator confirmed the original E5 is Stopped in Oracle Console. The production cutover decision remains open. Final production hosting statements and policy publication follow those decisions. The technical review supplies deployment facts for the existing legal review.
 
 ## Files
 
