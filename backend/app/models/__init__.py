@@ -8,6 +8,7 @@ from app.models.document import Document
 from app.models.payment import Payment
 from app.models.company_settings import CompanySettings
 from app.models.quotation_revision import QuotationRevision
+from app.models.record_history import RecordHistory
 
 __all__ = [
     "Customer",
@@ -22,4 +23,5 @@ __all__ = [
     "Payment",
     "CompanySettings",
     "QuotationRevision",
+    "RecordHistory",
 ]

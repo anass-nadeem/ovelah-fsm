@@ -8,7 +8,8 @@ from sqlalchemy.orm import Session, selectinload
 
 from app.models.invoice import Invoice
 
-from app.database import get_db
+from app.database import begin_write, get_db
+from app.services.record_history import change_status, delete_history
 from app.models.invoice import Invoice, InvoiceItem
 from app.models.quotation import Quotation
 from app.services.pdf_service import generate_invoice_pdf, generate_receiving_pdf, build_invoice_filename
@@ -57,6 +58,7 @@ def create_invoice(
     invoice_data: InvoiceCreate,
     db: Session = Depends(get_db),
 ):
+    begin_write(db)
     quotation = db.scalar(
         select(Quotation)
         .options(selectinload(Quotation.items))
@@ -107,11 +109,7 @@ def create_invoice(
             ),
         )
 
-    # Everything below is copied verbatim from the quotation - the
-    # invoice is a locked snapshot, only the invoice date is entered
-    # fresh. This matches the real IES workflow: nothing about the
-    # customer, items, or pricing changes between quotation and
-    # invoice.
+    # Later quotation edits synchronize these fields without changing invoice identity or status.
     invoice = Invoice(
         quotation_id=quotation.id,
         invoice_number=invoice_number,
@@ -145,7 +143,7 @@ def create_invoice(
     # The quotation is now spent - move it to its terminal status so
     # it can't be invoiced again (also enforced above by the
     # one-invoice-per-quotation check).
-    quotation.status = "Invoiced"
+    change_status(db, "quotations", quotation, "Invoiced", f"Invoice {invoice_number} generated.")
 
     try:
         db.commit()
@@ -270,6 +268,7 @@ def update_invoice_status(
     status_data: InvoiceStatusUpdate,
     db: Session = Depends(get_db),
 ):
+    begin_write(db)
     invoice = db.scalar(
         select(Invoice)
         .options(selectinload(Invoice.items))
@@ -282,7 +281,7 @@ def update_invoice_status(
             detail="Invoice not found",
         )
 
-    invoice.status = status_data.status.value
+    change_status(db, "invoices", invoice, status_data.status.value, status_data.comment)
 
     db.commit()
     db.refresh(invoice)
@@ -379,6 +378,7 @@ def update_invoice(
     invoice_data: InvoiceUpdate,
     db: Session = Depends(get_db),
 ):
+    begin_write(db)
     invoice = db.scalar(
         select(Invoice)
         .options(selectinload(Invoice.items))
@@ -438,6 +438,7 @@ def delete_invoice(
     invoice_id: int,
     db: Session = Depends(get_db),
 ):
+    begin_write(db)
     invoice = db.get(Invoice, invoice_id)
  
     if not invoice:
@@ -452,8 +453,9 @@ def delete_invoice(
     quotation = db.get(Quotation, invoice.quotation_id)
  
     if quotation and quotation.status == "Invoiced":
-        quotation.status = "Approved"
+        change_status(db, "quotations", quotation, "Approved", f"Invoice {invoice.invoice_number} deleted.")
  
+    delete_history(db, "invoices", invoice.id)
     db.delete(invoice)
     db.commit()
  

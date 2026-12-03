@@ -343,6 +343,10 @@ export default function EditQuotationForm({
   }
 
   return (
+    <>
+    <p role="note" className="mx-auto mb-4 max-w-7xl rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">
+      Saving this quotation also updates its linked invoice. The invoice number, date and payment status stay the same.
+    </p>
     <div className="mx-auto max-w-7xl space-y-8">
 
       {/* Page Header */}
@@ -482,5 +486,6 @@ export default function EditQuotationForm({
 
       </div>
     </div>
+    </>
   );
 }

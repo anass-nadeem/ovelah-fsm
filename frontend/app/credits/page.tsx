@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import StatusChangeForm from "@/components/shared/StatusChangeForm";
+import RecordHistory from "@/components/shared/RecordHistory";
 
 type Credit = {
   id: number;
@@ -31,6 +33,7 @@ export default function CreditsPage() {
   const [credits, setCredits] = useState<Credit[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [updatingId, setUpdatingId] = useState<number | null>(null);
   const [directionFilter, setDirectionFilter] = useState("All");
   const [statusFilter, setStatusFilter] = useState("Open");
 
@@ -139,12 +142,14 @@ export default function CreditsPage() {
     }
   }
 
-  async function markSettled(creditId: number) {
+  async function changeStatus(creditId: number, status: string, comment: string) {
+    setUpdatingId(creditId);
+    setError("");
     try {
       const response = await fetch(`${API_URL}/credits/${creditId}`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ status: "Settled" }),
+        body: JSON.stringify({ status, comment }),
       });
 
       const data = await response.json();
@@ -160,6 +165,8 @@ export default function CreditsPage() {
       setError(
         err instanceof Error ? err.message : "Failed to update status."
       );
+    } finally {
+      setUpdatingId(null);
     }
   }
 
@@ -411,17 +418,15 @@ export default function CreditsPage() {
                       >
                         {credit.status}
                       </span>
+                      <RecordHistory resource="credits" id={credit.id} version={credit.status} compact />
                     </td>
                     <td className="px-4 py-4 text-right">
-                      {credit.status === "Open" && (
-                        <button
-                          type="button"
-                          onClick={() => markSettled(credit.id)}
-                          className="text-xs font-medium text-ies-blue hover:underline"
-                        >
-                          Mark Settled
-                        </button>
-                      )}
+                      <details className="min-w-48 text-left">
+                        <summary className="cursor-pointer text-xs font-medium text-ies-blue">Change status</summary>
+                        <StatusChangeForm key={credit.status} currentStatus={credit.status}
+                          statuses={["Open", "Settled"]} busy={updatingId === credit.id}
+                          onChange={(status, comment) => changeStatus(credit.id, status, comment)} />
+                      </details>
                     </td>
                   </tr>
                 ))}

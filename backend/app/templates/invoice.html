@@ -250,6 +250,10 @@
 
     <div class="terms-row"><span class="label">Payment Terms</span>: {{ payment_terms }}</div>
 
+    {% if quotation_update %}
+    <div style="margin-top: 4mm; font-size: 9pt; white-space: pre-line; overflow-wrap: anywhere;">{{ quotation_update }}</div>
+    {% endif %}
+
     <div class="signature-block">
         <div class="sm-label">Service-Manager</div>
         <div class="sm-label">{{ service_manager_name }}</div>

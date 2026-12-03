@@ -328,16 +328,13 @@ function QuotationsPageContent() {
                         <div className="flex justify-end gap-2">
                           <button
                             type="button"
-                            onClick={() =>
-                              openFile(`${API_URL}/quotations/${quotation.id}/pdf`).catch(
-                                (err: any) =>
-                                  window.alert(
-                                    err instanceof Error
-                                      ? err.message
-                                      : "Failed to download the PDF."
-                                  )
-                              )
-                            }
+                            onClick={() => {
+                              try {
+                                openFile(`${API_URL}/quotations/${quotation.id}/pdf`);
+                              } catch (err) {
+                                window.alert(err instanceof Error ? err.message : "Failed to download the PDF.");
+                              }
+                            }}
                             className="rounded-md border border-gray-300 px-3 py-1.5 text-xs font-medium text-gray-700 hover:bg-gray-50"
                           >
                             PDF

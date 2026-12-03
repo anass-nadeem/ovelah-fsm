@@ -1,6 +1,8 @@
 from datetime import date, datetime
 
 from pydantic import BaseModel, ConfigDict
+from typing import Literal
+from app.schemas.history import StatusComment
 
 
 class JobCreate(BaseModel):
@@ -13,7 +15,8 @@ class JobCreate(BaseModel):
 class JobUpdate(BaseModel):
     complaint_date: date | None = None
     complaint_description: str | None = None
-    status: str | None = None
+    status: Literal["New", "Quotation Sent", "In Progress", "Completed", "Closed"] | None = None
+    comment: StatusComment | None = None
     pr_number: str | None = None
 
 

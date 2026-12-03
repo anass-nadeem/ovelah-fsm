@@ -2,6 +2,8 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import StatusChangeForm from "@/components/shared/StatusChangeForm";
+import RecordHistory from "@/components/shared/RecordHistory";
 
 type Props = {
   quotationId: number;
@@ -31,11 +33,6 @@ export default function QuotationStatusActions({
   // invoice so we can link straight to it instead of showing a
   // dead-end "Invoiced" badge.
   useEffect(() => {
-    if (currentStatus !== "Invoiced") {
-      setInvoiceId(null);
-      return;
-    }
-
     fetch(
       `${API_URL}/invoices/by-quotation/${quotationId}`
     )
@@ -95,7 +92,7 @@ export default function QuotationStatusActions({
   }
 
   async function changeStatus(
-    status: string
+    status: string, comment: string
   ) {
     if (status === currentStatus) {
       return;
@@ -114,6 +111,7 @@ export default function QuotationStatusActions({
           },
           body: JSON.stringify({
             status,
+            comment,
           }),
         }
       );
@@ -147,46 +145,7 @@ export default function QuotationStatusActions({
     <div className="space-y-3">
       <div className="flex flex-wrap gap-2">
 
-        {currentStatus === "Draft" && (
-          <button
-            type="button"
-            disabled={loading}
-            onClick={() =>
-              changeStatus("Submitted")
-            }
-            className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-blue-700 disabled:opacity-50"
-          >
-            Mark as Submitted
-          </button>
-        )}
-
-        {currentStatus === "Submitted" && (
-          <>
-            <button
-              type="button"
-              disabled={loading}
-              onClick={() =>
-                changeStatus("Approved")
-              }
-              className="rounded-lg bg-green-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-green-700 disabled:opacity-50"
-            >
-              Approve
-            </button>
-
-            <button
-              type="button"
-              disabled={loading}
-              onClick={() =>
-                changeStatus("Rejected")
-              }
-              className="rounded-lg bg-red-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-red-700 disabled:opacity-50"
-            >
-              Reject
-            </button>
-          </>
-        )}
-
-        {currentStatus === "Approved" && (
+        {currentStatus === "Approved" && !invoiceId && (
           <button
             type="button"
             disabled={loading}
@@ -197,7 +156,7 @@ export default function QuotationStatusActions({
           </button>
         )}
 
-        {currentStatus === "Invoiced" && invoiceId && (
+        {invoiceId && (
           <button
             type="button"
             onClick={() =>
@@ -209,19 +168,12 @@ export default function QuotationStatusActions({
           </button>
         )}
 
-        {currentStatus === "Rejected" && (
-          <button
-            type="button"
-            disabled={loading}
-            onClick={() =>
-              changeStatus("Draft")
-            }
-            className="rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 transition hover:bg-gray-50 disabled:opacity-50"
-          >
-            Reopen as Draft
-          </button>
-        )}
       </div>
+
+      <StatusChangeForm key={currentStatus} currentStatus={currentStatus}
+        statuses={["Draft", "Submitted", "Approved", "Rejected", ...(invoiceId ? ["Invoiced"] : [])]}
+        busy={loading} onChange={changeStatus} />
+      <RecordHistory resource="quotations" id={quotationId} version={currentStatus} />
 
       {message && (
         <p className="text-sm text-gray-500">

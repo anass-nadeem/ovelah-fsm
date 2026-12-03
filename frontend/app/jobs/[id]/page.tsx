@@ -5,6 +5,8 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 
 import DeleteButton from "@/components/shared/DeleteButton";
+import StatusChangeForm from "@/components/shared/StatusChangeForm";
+import RecordHistory from "@/components/shared/RecordHistory";
 
 type Job = {
   id: number;
@@ -32,7 +34,7 @@ type Customer = {
 
 const API_URL = "http://127.0.0.1:8000";
 
-const STATUSES = ["New", "In Progress", "Completed", "Closed"];
+const STATUSES = ["New", "Quotation Sent", "In Progress", "Completed", "Closed"];
 
 const STATUS_STYLES: Record<string, string> = {
   New: "bg-gray-100 text-gray-700 border-gray-200",
@@ -106,7 +108,7 @@ export default function JobDetailPage() {
     }
   }
 
-  async function changeStatus(status: string) {
+  async function changeStatus(status: string, comment: string) {
     if (!job || status === job.status) return;
 
     setUpdating(true);
@@ -116,7 +118,7 @@ export default function JobDetailPage() {
       const response = await fetch(`${API_URL}/jobs/${job.id}`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ status }),
+        body: JSON.stringify({ status, comment }),
       });
 
       const data = await response.json();
@@ -276,22 +278,10 @@ export default function JobDetailPage() {
           </div>
 
           <div className="mt-4 flex flex-wrap gap-2 border-t border-gray-100 pt-4">
-            {STATUSES.map((status) => (
-              <button
-                key={status}
-                type="button"
-                disabled={updating || status === job.status}
-                onClick={() => changeStatus(status)}
-                className={`rounded-lg px-3.5 py-2 text-xs font-medium transition disabled:opacity-40 ${
-                  status === job.status
-                    ? "bg-gray-900 text-white"
-                    : "border border-gray-300 bg-white text-gray-700 hover:bg-gray-50"
-                }`}
-              >
-                {status}
-              </button>
-            ))}
+            <StatusChangeForm key={job.status} currentStatus={job.status} statuses={STATUSES}
+              busy={updating} onChange={changeStatus} />
           </div>
+          <RecordHistory resource="jobs" id={job.id} version={job.status} />
 
           {message && (
             <p className="mt-3 text-sm text-gray-500">{message}</p>

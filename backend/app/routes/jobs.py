@@ -4,7 +4,8 @@ from sqlalchemy.orm import Session
 
 from app.models.quotation import Quotation
 
-from app.database import get_db
+from app.database import begin_write, get_db
+from app.services.record_history import change_status, delete_history
 from app.models.branch import Branch
 from app.models.job import Job
 from app.schemas.job import (
@@ -120,6 +121,7 @@ def update_job(
     job_data: JobUpdate,
     db: Session = Depends(get_db),
 ):
+    begin_write(db)
     job = db.get(Job, job_id)
 
     if not job:
@@ -131,6 +133,13 @@ def update_job(
     update_data = job_data.model_dump(
         exclude_unset=True,
     )
+
+    comment = update_data.pop("comment", None)
+    if "status" in update_data:
+        status = update_data.pop("status")
+        if status is None:
+            raise HTTPException(422, "Choose a valid job status.")
+        change_status(db, "jobs", job, status, comment)
 
     for field, value in update_data.items():
         setattr(job, field, value)
@@ -173,6 +182,7 @@ def delete_job(
             ),
         )
  
+    delete_history(db, "jobs", job.id)
     db.delete(job)
     db.commit()
  

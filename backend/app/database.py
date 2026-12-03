@@ -1,4 +1,4 @@
-from sqlalchemy import create_engine
+from sqlalchemy import create_engine, text
 from sqlalchemy.orm import DeclarativeBase, sessionmaker
 
 DATABASE_URL = "sqlite:///./infinity_erp.db"
@@ -17,6 +17,11 @@ SessionLocal = sessionmaker(
 
 class Base(DeclarativeBase):
     pass
+
+
+def begin_write(db):
+    # Reserve the SQLite write before reading records that this transaction will update.
+    db.execute(text("BEGIN IMMEDIATE"))
 
 
 def get_db():

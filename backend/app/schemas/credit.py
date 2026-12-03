@@ -3,6 +3,7 @@ from decimal import Decimal
 from enum import Enum
 
 from pydantic import BaseModel, ConfigDict
+from app.schemas.history import StatusComment
 
 
 class CreditDirection(str, Enum):
@@ -29,6 +30,7 @@ class CreditUpdate(BaseModel):
     date: date_type | None = None
     description: str | None = None
     status: CreditStatus | None = None
+    comment: StatusComment | None = None
 
 
 class CreditResponse(BaseModel):

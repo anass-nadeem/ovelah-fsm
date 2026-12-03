@@ -1,4 +1,6 @@
 
+from contextlib import asynccontextmanager
+
 from fastapi import Depends, FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
@@ -17,6 +19,8 @@ from app.routes.expenses import router as expenses_router
 from app.routes.assets import router as assets_router
 from app.routes.credits import router as credits_router
 from app.routes.balances import router as balances_router
+from app.routes.history import router as history_router
+from app.models.record_history import RecordHistory
 
 
 # Import models so SQLAlchemy knows about all tables
@@ -39,9 +43,17 @@ from app.models.asset import Asset
 from app.models.credit import Credit
 
 
+@asynccontextmanager
+async def lifespan(app):
+    # This additive table leaves the existing business schema and historical rows intact.
+    RecordHistory.__table__.create(bind=engine, checkfirst=True)
+    yield
+
+
 app = FastAPI(
     title="Infinity Engineering Solutions ERP",
     version="1.0.0",
+    lifespan=lifespan,
 )
 
 
@@ -92,6 +104,7 @@ app.include_router(expenses_router, dependencies=protected)
 app.include_router(assets_router, dependencies=protected)
 app.include_router(credits_router, dependencies=protected)
 app.include_router(balances_router, dependencies=protected)
+app.include_router(history_router, dependencies=protected)
 
 
 # ---------------------------------------------------------

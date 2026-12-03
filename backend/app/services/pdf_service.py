@@ -42,9 +42,12 @@ from io import BytesIO
 from pathlib import Path
 
 from jinja2 import Environment, FileSystemLoader, select_autoescape
+from sqlalchemy import select
+from sqlalchemy.orm import object_session
 
 from app.models.quotation import Quotation
 from app.models.invoice import Invoice
+from app.models.record_history import RecordHistory
 
 BACKEND_DIR = Path(__file__).resolve().parent.parent.parent
 APP_DIR = BACKEND_DIR / "app"
@@ -205,6 +208,11 @@ def _render_quotation_html(quotation: Quotation) -> str:
 
 def _render_invoice_html(invoice: Invoice) -> str:
     template = _jinja_env.get_template("invoice.html")
+    db = object_session(invoice)
+    update = db.scalar(select(RecordHistory).where(
+        RecordHistory.resource == "invoices", RecordHistory.record_id == invoice.id,
+        RecordHistory.action == "quotation_updated",
+    ).order_by(RecordHistory.id.desc()).limit(1)) if db is not None else None
 
     items = [
         {
@@ -226,6 +234,8 @@ def _render_invoice_html(invoice: Invoice) -> str:
 
     return template.render(
         document_title="Invoice",
+        quotation_update=(f"Updated because quotation {invoice.quotation.reference_number} was updated."
+                          if update else None),
         document_number_label="Invoice Number",
         document_number=invoice.invoice_number,
         document_date=_fmt_date(invoice.invoice_date),

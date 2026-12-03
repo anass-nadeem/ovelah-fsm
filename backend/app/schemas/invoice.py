@@ -3,6 +3,7 @@ from decimal import Decimal
 
 from pydantic import BaseModel
 from enum import Enum
+from app.schemas.history import StatusComment
 
 
 class InvoiceStatus(str, Enum):
@@ -13,6 +14,7 @@ class InvoiceStatus(str, Enum):
 
 class InvoiceStatusUpdate(BaseModel):
     status: InvoiceStatus
+    comment: StatusComment
 
 
 class InvoiceCreate(BaseModel):

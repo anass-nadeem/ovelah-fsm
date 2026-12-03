@@ -5,12 +5,13 @@ from decimal import Decimal
 from fastapi import APIRouter, Depends, HTTPException
 from fastapi.responses import Response, StreamingResponse
 from sqlalchemy import select
-from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session, selectinload
 
 from app.models.invoice import Invoice
 
-from app.database import get_db
+from app.database import begin_write, get_db
+from app.services.quotation_service import catalogue_item, sync_invoice
+from app.services.record_history import change_status, delete_history
 from app.models.quotation import Quotation, QuotationItem
 from app.models.quotation_revision import QuotationRevision
 from app.models.job import Job
@@ -76,6 +77,7 @@ def create_quotation(
     quotation_data: QuotationCreate,
     db: Session = Depends(get_db),
 ):
+    begin_write(db)
     reference_number = generate_reference_number(db)
 
     job = None
@@ -132,7 +134,7 @@ def create_quotation(
 
         quotation_item = QuotationItem(
             sr_no=index,
-            item_id=item_data.item_id,
+            item_id=catalogue_item(db, item_data),
             description=item_data.description,
             qty=item_data.qty,
             uom=item_data.uom,
@@ -154,27 +156,9 @@ def create_quotation(
     # a job already further along (In Progress, etc.) isn't pulled
     # backward by this.
     if job is not None and job.status == "New":
-        job.status = "Quotation Sent"
+        change_status(db, "jobs", job, "Quotation Sent", f"Quotation {reference_number} created.")
 
-    # Two requests computing the same "next" reference number at
-    # nearly the same time (a double-click, or a retry after a
-    # dropped connection where the first attempt actually went
-    # through) can collide on the unique reference_number. Retry
-    # with a freshly recomputed number instead of hard-failing.
-    max_attempts = 5
-
-    for attempt in range(max_attempts):
-        try:
-            db.commit()
-            break
-        except IntegrityError as exc:
-            db.rollback()
-
-            if "reference_number" not in str(exc.orig) or attempt == max_attempts - 1:
-                raise
-
-            quotation.reference_number = generate_reference_number(db)
-            db.add(quotation)
+    db.commit()
 
     db.refresh(quotation)
 
@@ -233,6 +217,7 @@ def update_quotation_status(
     status_data: QuotationStatusUpdate,
     db: Session = Depends(get_db),
 ):
+    begin_write(db)
     quotation = db.scalar(
         select(Quotation)
         .options(
@@ -250,7 +235,11 @@ def update_quotation_status(
             detail="Quotation not found",
         )
 
-    quotation.status = status_data.status.value
+    if status_data.status.value == "Invoiced" and db.scalar(
+        select(Invoice.id).where(Invoice.quotation_id == quotation.id)
+    ) is None:
+        raise HTTPException(409, "Generate an invoice before marking this quotation as Invoiced.")
+    change_status(db, "quotations", quotation, status_data.status.value, status_data.comment)
 
     db.commit()
     db.refresh(quotation)
@@ -343,6 +332,7 @@ def update_quotation(
     quotation_data: QuotationUpdate,
     db: Session = Depends(get_db),
 ):
+    begin_write(db)
     quotation = db.scalar(
         select(Quotation)
         .options(
@@ -475,7 +465,7 @@ def update_quotation(
 
         quotation_item = QuotationItem(
             sr_no=index,
-            item_id=item_data.item_id,
+            item_id=catalogue_item(db, item_data),
             description=item_data.description,
             qty=item_data.qty,
             uom=item_data.uom,
@@ -506,6 +496,8 @@ def update_quotation(
     quotation.revisions.append(
         revision
     )
+
+    sync_invoice(db, quotation, next_revision_number, revision_description)
 
     # --------------------------------------------------
     # Commit everything together
@@ -597,6 +589,7 @@ def delete_quotation(
             ),
         )
  
+    delete_history(db, "quotations", quotation.id)
     db.delete(quotation)
     db.commit()
  

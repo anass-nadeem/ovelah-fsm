@@ -1,7 +1,9 @@
 from datetime import date, datetime
 from decimal import Decimal
 
-from pydantic import BaseModel
+from pydantic import BaseModel, Field, StringConstraints
+from typing import Annotated
+from app.schemas.history import StatusComment
 from enum import Enum
 
 
@@ -15,21 +17,18 @@ class QuotationStatus(str, Enum):
 
 class QuotationStatusUpdate(BaseModel):
     status: QuotationStatus
+    comment: StatusComment
     
 class QuotationItemCreate(BaseModel):
     item_id: int | None = None
-    description: str
-    qty: Decimal
-    uom: str
-    unit_rate: Decimal
+    description: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=500)]
+    qty: Decimal = Field(gt=0, max_digits=12, decimal_places=2)
+    uom: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=50)]
+    unit_rate: Decimal = Field(ge=0, max_digits=12, decimal_places=2)
 
 
-class QuotationItemUpdate(BaseModel):
-    item_id: int | None = None
-    description: str
-    qty: Decimal
-    uom: str
-    unit_rate: Decimal
+class QuotationItemUpdate(QuotationItemCreate):
+    pass
 
 
 class QuotationCreate(BaseModel):

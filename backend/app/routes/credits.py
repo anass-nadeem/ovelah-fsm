@@ -2,7 +2,8 @@ from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.database import get_db
+from app.database import begin_write, get_db
+from app.services.record_history import change_status, delete_history
 from app.models.credit import Credit
 from app.schemas.credit import (
     CreditCreate,
@@ -86,6 +87,7 @@ def update_credit(
     credit_data: CreditUpdate,
     db: Session = Depends(get_db),
 ):
+    begin_write(db)
     credit = db.get(Credit, credit_id)
 
     if not credit:
@@ -93,8 +95,12 @@ def update_credit(
 
     update_data = credit_data.model_dump(exclude_unset=True)
 
-    if "status" in update_data and update_data["status"] is not None:
-        update_data["status"] = update_data["status"].value
+    comment = update_data.pop("comment", None)
+    if "status" in update_data:
+        status = update_data.pop("status")
+        if status is None:
+            raise HTTPException(422, "Choose a valid credit status.")
+        change_status(db, "credits", credit, status.value, comment)
 
     for field, value in update_data.items():
         setattr(credit, field, value)
@@ -117,6 +123,7 @@ def delete_credit(
     if not credit:
         raise HTTPException(status_code=404, detail="Credit record not found")
 
+    delete_history(db, "credits", credit.id)
     db.delete(credit)
     db.commit()
 

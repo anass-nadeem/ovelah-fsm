@@ -216,8 +216,7 @@ export default function QuotationItemsTable({
       </div>
 
       <p className="text-xs text-gray-400">
-        You can select and copy table rows normally using your
-        mouse and keyboard.
+        New descriptions are saved to Items with their unit and rate when you save the quotation.
       </p>
     </div>
   );

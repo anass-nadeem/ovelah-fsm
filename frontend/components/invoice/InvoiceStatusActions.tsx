@@ -1,6 +1,8 @@
 "use client";
 
 import { useState } from "react";
+import StatusChangeForm from "@/components/shared/StatusChangeForm";
+import RecordHistory from "@/components/shared/RecordHistory";
 
 type Props = {
   invoiceId: number;
@@ -22,7 +24,7 @@ export default function InvoiceStatusActions({
     useState("");
 
   async function changeStatus(
-    status: string
+    status: string, comment: string
   ) {
     if (status === currentStatus) {
       return;
@@ -41,6 +43,7 @@ export default function InvoiceStatusActions({
           },
           body: JSON.stringify({
             status,
+            comment,
           }),
         }
       );
@@ -72,34 +75,9 @@ export default function InvoiceStatusActions({
 
   return (
     <div className="space-y-3">
-      <div className="flex flex-wrap gap-2">
-
-        {currentStatus === "Draft" && (
-          <button
-            type="button"
-            disabled={loading}
-            onClick={() =>
-              changeStatus("Sent")
-            }
-            className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-blue-700 disabled:opacity-50"
-          >
-            Mark as Sent
-          </button>
-        )}
-
-        {currentStatus === "Sent" && (
-          <button
-            type="button"
-            disabled={loading}
-            onClick={() =>
-              changeStatus("Paid")
-            }
-            className="rounded-lg bg-green-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-green-700 disabled:opacity-50"
-          >
-            Mark as Paid
-          </button>
-        )}
-      </div>
+      <StatusChangeForm key={currentStatus} currentStatus={currentStatus}
+        statuses={["Draft", "Sent", "Paid"]} busy={loading} onChange={changeStatus} />
+      <RecordHistory resource="invoices" id={invoiceId} version={currentStatus} />
 
       {message && (
         <p className="text-sm text-gray-500">
